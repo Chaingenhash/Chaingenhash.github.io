@@ -1,0 +1,16 @@
+:root {
+  --navy: #0D3651;
+  --flare: #EB313F;
+  --silk: #FFF7AE;
+
+  /* Secondary text: silk at 66% on navy, navy at 74% on silk (both >= 4.5:1). */
+  --silk-dim: color-mix(in srgb, var(--silk) 66%, transparent);
+  --navy-dim: color-mix(in srgb, var(--navy) 74%, transparent);
+
+  --col: 1080px;
+  --prose: 68ch;
+
+  --font-display: 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

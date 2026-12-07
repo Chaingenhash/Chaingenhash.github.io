@@ -1,0 +1,83 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const root = join(import.meta.dirname, '..', '..');
+const SPEC = ['#0d3651', '#eb313f', '#fff7ae'];
+const TOKENS = join('src', 'styles', 'tokens.css');
+
+const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
+const FUNCS = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/gi;
+const NAMED_DECL =
+  /(?:^|[;{\s])(?:color|background(?:-color)?|border(?:-[a-z]+)*-color|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|text-decoration-color|caret-color|accent-color)\s*:[^;}]*?(?<![\w-])(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)(?![\w-])/i;
+const FLARE_TEXT = /(^|[;{\s])color\s*:\s*var\(--flare\)/;
+
+const hexes = (s: string) => s.match(HEX) ?? [];
+const offSpec = (s: string) => hexes(s).filter((h) => !SPEC.includes(h.toLowerCase()));
+
+function walk(dir: string, exts: string[]): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) return walk(p, exts);
+    return exts.some((x) => e.name.endsWith(x)) ? [p] : [];
+  });
+}
+
+const sources = walk(join(root, 'src'), ['.css', '.astro']).map((p) => ({
+  rel: relative(root, p),
+  text: readFileSync(p, 'utf8'),
+}));
+const svgs = walk(join(root, 'public'), ['.svg']).map((p) => ({
+  rel: relative(root, p),
+  text: readFileSync(p, 'utf8'),
+}));
+
+describe('detection helpers catch bad samples', () => {
+  test('stray hex', () => {
+    expect(offSpec('a { background: #123456; }')).toEqual(['#123456']);
+    expect(offSpec('a { background: #0d3651; }')).toEqual([]);
+  });
+  test('colour functions', () => {
+    expect(('a { color: rgb(1,2,3) }'.match(FUNCS) ?? []).length).toBe(1);
+    expect(('a { color: hsl(1 2% 3%) }'.match(FUNCS) ?? []).length).toBe(1);
+  });
+  test('named colours', () => {
+    expect(NAMED_DECL.test('a { color: red; }')).toBe(true);
+    expect(NAMED_DECL.test('a { color: transparent; border: none; }')).toBe(false);
+    expect(NAMED_DECL.test('a { color: var(--silk); }')).toBe(false);
+  });
+  test('flare as text colour', () => {
+    expect(FLARE_TEXT.test('a { color: var(--flare); }')).toBe(true);
+    expect(FLARE_TEXT.test('a { background-color: var(--flare); }')).toBe(false);
+    expect(FLARE_TEXT.test('a { border-color: var(--flare); }')).toBe(false);
+  });
+});
+
+describe('palette lint', () => {
+  test('there are source files to lint', () => {
+    expect(sources.length).toBeGreaterThan(0);
+  });
+
+  test('hex literals only in tokens.css, and only the three spec values', () => {
+    for (const f of sources) {
+      if (f.rel === TOKENS) expect(offSpec(f.text), f.rel).toEqual([]);
+      else expect(hexes(f.text), f.rel).toEqual([]);
+    }
+  });
+
+  test('no rgb()/hsl() or named colours outside tokens.css', () => {
+    for (const f of sources.filter((s) => s.rel !== TOKENS)) {
+      expect(f.text.match(FUNCS) ?? [], f.rel).toEqual([]);
+      expect(NAMED_DECL.test(f.text), f.rel).toBe(false);
+    }
+  });
+
+  test('flare is never a text colour', () => {
+    for (const f of sources) expect(FLARE_TEXT.test(f.text), f.rel).toBe(false);
+  });
+
+  test('public SVGs use only the spec hex values', () => {
+    for (const f of svgs) expect(offSpec(f.text), f.rel).toEqual([]);
+  });
+});
