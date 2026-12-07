@@ -441,8 +441,9 @@ main:focus {
   }
 }
 
-/* Seal stamp: seals are visible by default; motion only exists once the script has run. */
-@media (prefers-reduced-motion: no-preference) {
+/* Seal stamp: seals are visible by default; motion only exists once the script has run.
+   Screen only, so a seal still pending never prints as a blank. */
+@media screen and (prefers-reduced-motion: no-preference) {
   html.js .seal[data-stamp='pending'] {
     opacity: 0;
     transform: rotate(var(--tilt)) scale(1.35);
@@ -462,5 +463,40 @@ main:focus {
       opacity: 1;
       transform: rotate(var(--tilt)) scale(1);
     }
+  }
+}
+
+/* ---- Print: paper is the ground ----
+   Browsers drop backgrounds when printing, so silk text would print on white. On paper the ink
+   is navy, secondary text and rules are navy tints, and only the flare marks keep their colour. */
+@media print {
+  :root {
+    --silk-dim: color-mix(in srgb, var(--navy) 74%, transparent);
+    --silk-muted: color-mix(in srgb, var(--navy) 82%, transparent);
+    --silk-soft: color-mix(in srgb, var(--navy) 90%, transparent);
+    --silk-ring: color-mix(in srgb, var(--navy) 60%, transparent);
+    --silk-edge: color-mix(in srgb, var(--navy) 40%, transparent);
+    --silk-line: color-mix(in srgb, var(--navy) 20%, transparent);
+  }
+
+  html {
+    background: none;
+    color: var(--navy);
+  }
+
+  .site-name {
+    color: var(--navy);
+  }
+
+  .skip-link,
+  .site-nav {
+    display: none;
+  }
+
+  /* Flare discs are the marks themselves: print them even with backgrounds off. */
+  .seal,
+  .era-mark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
