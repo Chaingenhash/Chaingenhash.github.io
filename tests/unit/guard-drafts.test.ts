@@ -39,3 +39,15 @@ test('preview without duplicates passes', () => {
 test('a build without PREVIEW_DRAFTS passes', () => {
   expect(() => run('build', {})).not.toThrow();
 });
+test('the same slug in two different collections is not a duplicate', () => {
+  put('src/content/cases/foo.md');
+  put('.private/drafts/career/foo.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
+});
+test('a case or career entry named hero or process is not a duplicate of the home files', () => {
+  put('src/content/home/hero.md');
+  put('src/content/home/process.md');
+  put('.private/drafts/cases/hero.md');
+  put('.private/drafts/career/process.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
+});

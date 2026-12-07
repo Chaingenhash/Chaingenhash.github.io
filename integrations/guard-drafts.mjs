@@ -33,13 +33,13 @@ export function guardDrafts({ env = process.env, cwd = process.cwd() } = {}) {
         }
         const roots = resolveRoots(env);
         if (command !== 'dev' || roots.draftsRoot === null) return;
-        const files = Object.keys(COLLECTION_GLOBS).flatMap((name) =>
-          contentPatterns(name, roots).flatMap((pattern) => listMatches(pattern, cwd)),
-        );
-        for (const { slug, paths } of findDuplicateSlugs(files)) {
-          throw new Error(
-            `Draft and approved copy both exist for "${slug}": ${paths.join(', ')}. Approve or delete the draft.`,
-          );
+        for (const name of Object.keys(COLLECTION_GLOBS)) {
+          const files = contentPatterns(name, roots).flatMap((pattern) => listMatches(pattern, cwd));
+          for (const { slug, paths } of findDuplicateSlugs(files)) {
+            throw new Error(
+              `Draft and approved copy both exist for "${slug}": ${paths.join(', ')}. Approve or delete the draft.`,
+            );
+          }
         }
       },
     },
