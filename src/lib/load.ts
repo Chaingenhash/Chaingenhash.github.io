@@ -1,5 +1,5 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { CASE_HEADINGS, validateCaseBody } from './case-body';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { CASE_HEADINGS, validateCaseHeadings } from './case-body';
 import { arrangeCases, assertLaunchable, homeSections, type ArrangedCase, type HomeSections } from './publication';
 
 export interface SiteContent {
@@ -22,12 +22,13 @@ export async function loadSite(): Promise<SiteContent> {
     getCollection('casesIntro'),
   ]);
 
+  // Headings are checked as rendered, and every failing case is named at once.
+  const failures: string[] = [];
   for (const entry of caseList) {
-    const errors = validateCaseBody(entry.body ?? '');
-    if (errors.length > 0) {
-      throw new Error(`${entry.id}: expected H2 headings ${CASE_HEADINGS.join(', ')}; ${errors.join(' ')}`);
-    }
+    const errors = validateCaseHeadings((await render(entry)).headings);
+    if (errors.length > 0) failures.push(`${entry.id}: expected H2 headings ${CASE_HEADINGS.join(', ')}; ${errors.join(' ')}`);
   }
+  if (failures.length > 0) throw new Error(failures.join('\n'));
 
   const hero = heroes[0] ?? null;
   const processEntry = processes[0] ?? null;

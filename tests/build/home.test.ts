@@ -51,6 +51,14 @@ test('a case that breaks the four-heading rule fails the build and names the cas
   expect(r.code).not.toBe(0);
   expect(r.output).toContain('beta: expected H2 headings');
 });
+test('headings are checked as rendered: setext, indented and stray # forms fail and are each named', async () => {
+  const r = await buildFixture('content-bad-headings');
+  expect(r.code).not.toBe(0);
+  expect(r.output).toContain('setext: expected H2 headings');
+  expect(r.output).toContain('indented: expected H2 headings');
+  expect(r.output).toContain('stray: expected H2 headings');
+  expect(r.output).toMatch(/H1.*Fixture stray title/);
+});
 test('a seal glyph outside the fixed list fails the build', async () => {
   const r = await buildFixture('content-bad-glyph');
   expect(r.code).not.toBe(0);
