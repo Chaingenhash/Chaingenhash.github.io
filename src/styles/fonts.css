@@ -4,3 +4,14 @@
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
 @import '@fontsource/shippori-mincho/latin-700.css';
+
+/* Seal glyphs only: same family as the Latin face, fetched just for these characters.
+   Rebuild the file with `pnpm fonts:seals` when SEAL_GLYPHS changes. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/shippori-mincho-700-seals.woff2') format('woff2');
+  unicode-range: U+5199, U+8A18, U+6574, U+7FD2, U+8A3C;
+}

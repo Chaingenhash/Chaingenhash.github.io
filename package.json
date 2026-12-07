@@ -11,6 +11,7 @@
     "dev:drafts": "PREVIEW_DRAFTS=1 astro dev",
     "build": "astro build",
     "test": "vitest run",
+    "fonts:seals": "node scripts/subset-seal-font.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
@@ -18,8 +19,11 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/shippori-mincho": "^5.3.1",
+    "@types/fontkit": "^2.0.9",
     "astro": "^7.4.14",
+    "fontkit": "^2.0.4",
     "node-html-parser": "^9.0.14",
+    "subset-font": "^2.10.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

@@ -435,3 +435,27 @@ a {
     padding: 16px 18px;
   }
 }
+
+/* Seal stamp: seals are visible by default; motion only exists once the script has run. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .seal[data-stamp='pending'] {
+    opacity: 0;
+    transform: rotate(var(--tilt)) scale(1.35);
+  }
+
+  .seal[data-stamp='struck'] {
+    animation: seal-stamp 320ms ease-out both;
+  }
+
+  @keyframes seal-stamp {
+    from {
+      opacity: 0;
+      transform: rotate(var(--tilt)) scale(1.35);
+    }
+
+    to {
+      opacity: 1;
+      transform: rotate(var(--tilt)) scale(1);
+    }
+  }
+}
