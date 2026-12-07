@@ -23,7 +23,7 @@ export function parseDenylist(source) {
 }
 
 /** @param {string} s */
-const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&');
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Finds every whole-word, literal occurrence of each entry, in document order.

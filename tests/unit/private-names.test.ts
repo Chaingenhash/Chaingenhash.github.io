@@ -70,3 +70,15 @@ test('--file reports a path hit at 0:0, errors on a missing file and on no files
   expect(run('--file').status).toBe(2);
   expect(run('--bogus').status).toBe(2);
 });
+
+test('hyphens, slashes and every regex syntax character are literal', () => {
+  const odd = parseDenylist('Acme-Widgets\nZed/Works\nQ(uux)[1]{2}^$|*?\\\\x\n');
+  expect(odd.map(e => e.term)).toEqual(['Acme-Widgets', 'Zed/Works', 'Q(uux)[1]{2}^$|*?\\\\x']);
+  for (const { term } of odd) {
+    expect(findPrivateNames(`see ${term}.`, odd).map(h => h.term)).toEqual([term]);
+  }
+  expect(findPrivateNames('Acme Widgets AcmeWidgets Acme--Widgets', odd)).toEqual([]);
+  expect(findPrivateNames('Zed|Works Zed Works', odd)).toEqual([]);
+  expect(findPrivateNames('Quux1 Q(uux)[1]{2}^$|*? and more', odd)).toEqual([]);
+  expect(findPrivateNames('xAcme-Widgets Acme-Widgetsy', odd)).toEqual([]);
+});
