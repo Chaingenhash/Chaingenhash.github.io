@@ -12,7 +12,9 @@ A small static personal portfolio site built with Astro. Three colours, self-hos
 | `pnpm build` | Build the static site into `dist/` |
 | `pnpm test` | Run the unit and build tests (Vitest) |
 | `pnpm test:e2e` | Run the browser tests (Playwright) |
-| `pnpm verify` | Run everything: unit and build tests, then browser tests. CI runs this |
+| `pnpm verify` | Unit and build tests, then browser tests, all against the test fixtures in `tests/fixtures/`, never the real content. CI runs this |
+| `pnpm verify:site` | Check the real site: build `src/content` into `dist/`, run the private-name check, the link check on `dist/`, then the browser tests against `dist/`. Run it after approving content. The deploy workflow runs it before publishing |
+| `pnpm check:links <dir>` | Check a built site: internal links and fragments resolve, and nothing loads from another origin |
 | `pnpm approve <path>` | Move an approved draft into `src/content` (see below) |
 | `pnpm check:private` | Scan for names on the private list (see below) |
 | `pnpm og` | Regenerate the social card `public/og.png` |
@@ -51,7 +53,7 @@ Hits are reported by location only (`path:line:column`), never by the matched te
 
 `.github/workflows/ci.yml` runs `pnpm verify` on every push and pull request.
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages, but it is gated. The build job runs only on a manual dispatch (Actions, Deploy, Run workflow) or when the repository variable `SITE_LIVE` is `true`. Until then a push to `main` deploys nothing. In the repository settings, set Pages to the GitHub Actions source, and add `SITE_LIVE` under Actions variables when the site is ready.
+`.github/workflows/deploy.yml` publishes to GitHub Pages, but it is gated. Its first job, `check`, runs only on a manual dispatch (Actions, Deploy, Run workflow) or when the repository variable `SITE_LIVE` is `true`; it runs `pnpm verify:site`. The `build` job needs `check` and `deploy` needs `build`, so until then a push to `main` deploys nothing, and a failing real-site check stops the deploy. Only the `deploy` job can write to Pages. In the repository settings, set Pages to the GitHub Actions source, and add `SITE_LIVE` under Actions variables when the site is ready.
 
 ## Design and plan
 

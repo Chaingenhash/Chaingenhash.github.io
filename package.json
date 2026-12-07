@@ -18,7 +18,9 @@
     "fonts:seals": "node scripts/subset-seal-font.mjs",
     "og": "node scripts/make-og.mjs",
     "test:e2e": "playwright test",
-    "verify": "pnpm test && pnpm test:e2e"
+    "verify": "pnpm test && pnpm test:e2e",
+    "check:links": "node scripts/check-links.mjs",
+    "verify:site": "astro build && pnpm check:private && pnpm check:links dist && SITE_DIR=dist playwright test"
   },
   "devDependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -34,6 +36,7 @@
     "sirv-cli": "^3.0.1",
     "subset-font": "^2.10.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

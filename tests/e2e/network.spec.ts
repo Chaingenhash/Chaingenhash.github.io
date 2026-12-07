@@ -23,15 +23,10 @@ function foreignUrls(urls: string[], origin: string): string[] {
   return urls.filter((u) => !u.startsWith('data:') && new URL(u).origin !== origin);
 }
 
-test('every request from the home page stays on the page origin', async ({ page }) => {
-  const urls = await requestUrls(page, '/');
-  expect(urls.length).toBeGreaterThan(0);
-  expect(foreignUrls(urls, new URL(page.url()).origin)).toEqual([]);
-});
-
-test('every request from a case page stays on the page origin', async ({ page }) => {
-  test.skip(pages.cases.length === 0, 'this build has no case pages');
-  const urls = await requestUrls(page, pages.cases[0]);
-  expect(urls.length).toBeGreaterThan(0);
-  expect(foreignUrls(urls, new URL(page.url()).origin)).toEqual([]);
-});
+for (const path of pages.all) {
+  test(`every request from ${path} stays on the page origin`, async ({ page }) => {
+    const urls = await requestUrls(page, path);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(foreignUrls(urls, new URL(page.url()).origin)).toEqual([]);
+  });
+}

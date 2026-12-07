@@ -10,8 +10,20 @@ export const siteDir = process.env.SITE_DIR
   ? resolve(projectRoot, process.env.SITE_DIR)
   : join(projectRoot, '.tmp', 'dist-content-all');
 
-/** Creates the directory if it is missing, so the server can start before the fixture build finishes. */
-export function ensureSiteDir(): void {
+/**
+ * Without SITE_DIR: creates the fixture directory if it is missing, so the server can start before
+ * the fixture build finishes. With SITE_DIR: the build must already be there; it is never created.
+ */
+export function ensureSiteDir(env: Record<string, string | undefined> = process.env): void {
+  if (env.SITE_DIR) {
+    const dir = resolve(projectRoot, env.SITE_DIR);
+    if (!existsSync(join(dir, 'index.html'))) {
+      throw new Error(
+        `SITE_DIR=${env.SITE_DIR}: no built site at ${dir} (index.html is missing). Build it first: pnpm build (writes dist/).`,
+      );
+    }
+    return;
+  }
   if (!existsSync(siteDir)) mkdirSync(siteDir, { recursive: true });
 }
 
