@@ -27,7 +27,10 @@ export function guardDrafts({ env = process.env, cwd = process.cwd() } = {}) {
   return {
     name: 'guard-drafts',
     hooks: {
-      'astro:config:setup': ({ command }) => {
+      'astro:config:setup': ({ command, updateConfig }) => {
+        // Tells the content loader which Astro command is running, so the launch guard in
+        // src/lib/load.ts keys on `astro build` itself rather than on NODE_ENV.
+        updateConfig({ vite: { define: { 'import.meta.env.ASTRO_COMMAND': JSON.stringify(command) } } });
         if (command === 'build' && env.PREVIEW_DRAFTS) {
           throw new Error('PREVIEW_DRAFTS is set: refusing to build. Drafts must never reach a production build.');
         }

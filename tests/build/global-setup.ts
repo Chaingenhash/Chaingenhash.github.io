@@ -20,6 +20,11 @@ export default function setup(): void {
   for (const name of names) {
     record[name] = buildFixtureSync(name);
   }
+  // The launch guard must not depend on NODE_ENV: a development NODE_ENV still fails the build.
+  record['content-no-hero@node-env-development'] = buildFixtureSync('content-no-hero', {
+    suffix: 'node-env-development',
+    env: { NODE_ENV: 'development' },
+  });
   mkdirSync(join(projectRoot, '.tmp'), { recursive: true });
   writeFileSync(buildRecordPath, JSON.stringify(record, null, 2));
 }

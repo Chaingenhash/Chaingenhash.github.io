@@ -16,8 +16,10 @@ function put(rel: string) {
   writeFileSync(file, '---\n---\n');
 }
 function run(command: string, env: Record<string, string | undefined>) {
-  const hook = guardDrafts({ env, cwd }).hooks['astro:config:setup'] as (o: { command: string }) => void;
-  hook({ command });
+  const hook = guardDrafts({ env, cwd }).hooks['astro:config:setup'] as (o: { command: string; updateConfig: (c: unknown) => void }) => void;
+  const configs: unknown[] = [];
+  hook({ command, updateConfig: (c) => configs.push(c) });
+  return configs;
 }
 
 test('a build with PREVIEW_DRAFTS set is refused', () => {
@@ -60,4 +62,8 @@ test('the Cases framing file is not a duplicate of a case or of the cases folder
   put('src/content/home/cases.md');
   put('.private/drafts/cases/cases.md');
   expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
+});
+test('the running Astro command is passed to the content loader', () => {
+  expect(run('build', {})).toEqual([{ vite: { define: { 'import.meta.env.ASTRO_COMMAND': '"build"' } } }]);
+  expect(run('dev', {})).toEqual([{ vite: { define: { 'import.meta.env.ASTRO_COMMAND': '"dev"' } } }]);
 });

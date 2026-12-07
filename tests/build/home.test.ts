@@ -41,6 +41,11 @@ test('missing hero or career fails the build with the reason', async () => {
   expect(b.code).not.toBe(0);
   expect(b.output).toContain('Cannot build: career content is missing');
 });
+test('missing hero fails the build even with NODE_ENV=development', async () => {
+  const r = await buildFixture('content-no-hero@node-env-development');
+  expect(r.code).not.toBe(0);
+  expect(r.output).toContain('Cannot build: hero content is missing');
+});
 test('a case that breaks the four-heading rule fails the build and names the case', async () => {
   const r = await buildFixture('content-bad-case');
   expect(r.code).not.toBe(0);

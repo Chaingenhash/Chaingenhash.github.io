@@ -40,7 +40,8 @@ export async function loadSite(): Promise<SiteContent> {
     caseSlugs: cases.map((c) => c.slug),
     hasProcess: processEntry !== null,
   };
-  if (import.meta.env.PROD) assertLaunchable(state);
+  // Keyed on the command (set by integrations/guard-drafts.mjs): any `astro build` needs the required content, whatever NODE_ENV says.
+  if (import.meta.env.ASTRO_COMMAND === 'build') assertLaunchable(state);
 
   return {
     hero,
