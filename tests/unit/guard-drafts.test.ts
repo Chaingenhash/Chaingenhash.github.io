@@ -1,0 +1,41 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { guardDrafts } from '../../integrations/guard-drafts.mjs';
+
+const REFUSAL = 'PREVIEW_DRAFTS is set: refusing to build. Drafts must never reach a production build.';
+
+let cwd: string;
+beforeEach(() => { cwd = mkdtempSync(join(tmpdir(), 'guard-drafts-')); });
+afterEach(() => { rmSync(cwd, { recursive: true, force: true }); });
+
+function put(rel: string) {
+  const file = join(cwd, rel);
+  mkdirSync(join(file, '..'), { recursive: true });
+  writeFileSync(file, '---\n---\n');
+}
+function run(command: string, env: Record<string, string | undefined>) {
+  const hook = guardDrafts({ env, cwd }).hooks['astro:config:setup'] as (o: { command: string }) => void;
+  hook({ command });
+}
+
+test('a build with PREVIEW_DRAFTS set is refused', () => {
+  expect(() => run('build', { PREVIEW_DRAFTS: '1' })).toThrow(REFUSAL);
+});
+test('a slug present in both roots is refused in preview', () => {
+  put('src/content/cases/alpha.md');
+  put('.private/drafts/cases/alpha.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).toThrow(
+    'Draft and approved copy both exist for "alpha": src/content/cases/alpha.md, .private/drafts/cases/alpha.md. Approve or delete the draft.',
+  );
+});
+test('preview without duplicates passes', () => {
+  put('src/content/cases/alpha.md');
+  put('.private/drafts/cases/beta.md');
+  put('.private/drafts/home/hero.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
+});
+test('a build without PREVIEW_DRAFTS passes', () => {
+  expect(() => run('build', {})).not.toThrow();
+});
