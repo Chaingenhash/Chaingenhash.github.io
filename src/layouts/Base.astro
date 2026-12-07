@@ -30,7 +30,7 @@ const { title, description = site.description, nav } = Astro.props;
         {nav.length > 0 && <Nav items={nav} />}
       </div>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     {

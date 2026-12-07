@@ -46,6 +46,11 @@ a {
   outline-offset: 3px;
 }
 
+/* <main> only takes focus from the skip link; it is not interactive, so a ring around the whole page would look like a bug. */
+main:focus {
+  outline: none;
+}
+
 .col {
   max-width: var(--col);
   margin-inline: auto;
