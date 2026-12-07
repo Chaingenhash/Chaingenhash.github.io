@@ -6,6 +6,7 @@ export interface SiteContent {
   hero: CollectionEntry<'hero'> | null;
   career: CollectionEntry<'career'>[]; // sorted by order
   process: CollectionEntry<'process'> | null;
+  casesIntro: string | null;
   cases: ArrangedCase<CollectionEntry<'cases'>['data']>[];
   caseEntries: Map<string, CollectionEntry<'cases'>>;
   sections: HomeSections;
@@ -13,11 +14,12 @@ export interface SiteContent {
 
 /** The only place pages read content. */
 export async function loadSite(): Promise<SiteContent> {
-  const [heroes, careerEntries, processes, caseList] = await Promise.all([
+  const [heroes, careerEntries, processes, caseList, intros] = await Promise.all([
     getCollection('hero'),
     getCollection('career'),
     getCollection('process'),
     getCollection('cases'),
+    getCollection('casesIntro'),
   ]);
 
   for (const entry of caseList) {
@@ -44,6 +46,7 @@ export async function loadSite(): Promise<SiteContent> {
     hero,
     career,
     process: processEntry,
+    casesIntro: intros[0]?.data.intro ?? null,
     cases,
     caseEntries: new Map(caseList.map((entry) => [entry.id, entry])),
     sections: homeSections(state),

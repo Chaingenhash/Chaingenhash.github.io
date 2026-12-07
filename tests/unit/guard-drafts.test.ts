@@ -51,3 +51,13 @@ test('a case or career entry named hero or process is not a duplicate of the hom
   put('.private/drafts/career/process.md');
   expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
 });
+test('the Cases framing file is guarded like the other home files', () => {
+  put('src/content/home/cases.md');
+  put('.private/drafts/home/cases.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).toThrow('Draft and approved copy both exist for "cases"');
+});
+test('the Cases framing file is not a duplicate of a case or of the cases folder', () => {
+  put('src/content/home/cases.md');
+  put('.private/drafts/cases/cases.md');
+  expect(() => run('dev', { PREVIEW_DRAFTS: '1' })).not.toThrow();
+});

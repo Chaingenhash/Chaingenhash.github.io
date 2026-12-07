@@ -6,10 +6,11 @@ import type { ArrangedCase } from '../lib/publication';
 
 interface Props {
   label: string;
+  intro: string | null;
   cases: ArrangedCase<CollectionEntry<'cases'>['data']>[];
 }
 
-const { label, cases } = Astro.props;
+const { label, intro, cases } = Astro.props;
 const [first, ...rest] = cases;
 ---
 
@@ -17,6 +18,7 @@ const [first, ...rest] = cases;
   <div class="col">
     <p class="mono section-label" data-section-label>{label}</p>
     <h2 class="section-title" id="cases-title">{site.headings.cases.title}</h2>
+    {intro && <p class="section-sub" data-cases-intro>{intro}</p>}
     {first && <div class="featured-slot"><CaseSheet case={first} featured={true} /></div>}
     {
       rest.length > 0 && (

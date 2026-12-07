@@ -74,4 +74,10 @@ const processCollection = defineCollection({
     .strict(),
 });
 
-export const collections = { cases, career, hero, process: processCollection };
+// The one framing sentence under the Cases heading. Optional: without it the heading stands alone.
+const casesIntro = defineCollection({
+  loader: loaderFor('casesIntro'),
+  schema: z.object({ intro: z.string().min(1) }).strict(),
+});
+
+export const collections = { cases, career, hero, process: processCollection, casesIntro };

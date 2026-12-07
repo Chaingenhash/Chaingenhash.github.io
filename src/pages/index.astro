@@ -9,7 +9,7 @@ import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { loadSite } from '../lib/load';
 
-const { hero, career, process, cases, sections } = await loadSite();
+const { hero, career, process, casesIntro, cases, sections } = await loadSite();
 
 // Labels are numbered by the sections actually shown, so a hidden section leaves no gap.
 const shown = [sections.cases && 'cases', 'career', sections.process && 'process', 'stack', 'contact'].filter(
@@ -28,7 +28,7 @@ const label = (key: string) =>
 
 <Base title={site.name} nav={sections.nav}>
   <Hero hero={hero} />
-  {sections.cases && <Cases label={label('cases')} cases={cases} />}
+  {sections.cases && <Cases label={label('cases')} intro={casesIntro} cases={cases} />}
   <Career label={label('career')} career={career} />
   {sections.process && process && <Process label={label('process')} entry={process} />}
   <Stack label={label('stack')} />

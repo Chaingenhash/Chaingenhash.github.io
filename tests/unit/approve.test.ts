@@ -101,3 +101,7 @@ describe('the approve command', () => {
     expect(existsSync(join(cwd, '.private/drafts/cases/a.md'))).toBe(true);
   });
 });
+test('approves the Cases framing file like the other home files', () => {
+  put('.private/drafts/home/cases.md', '---\nintro: x\n---\n');
+  expect(approve('home/cases.md', { cwd, denylist, stage: false }).to).toBe('src/content/home/cases.md');
+});

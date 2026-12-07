@@ -12,7 +12,7 @@ export const site = {
   sealNoteKatazuke: 'Same idea as katazuke.',
   headings: {
     cases: { label: '01 · Cases', title: 'Problems, and what I decided' },
-    career: { label: '02 · Career', title: 'Six years by hand first' },
+    career: { label: '02 · Career', title: 'Six years by hand first', sub: 'Why I can tell when generated code is wrong.' },
     process: { label: '03 · Process', title: 'How I work with agents' },
     stack: { label: '04 · Stack', title: 'What I have shipped with' },
   },

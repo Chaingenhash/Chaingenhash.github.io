@@ -1,10 +1,11 @@
-export type CollectionName = 'cases' | 'career' | 'hero' | 'process';
+export type CollectionName = 'cases' | 'career' | 'hero' | 'process' | 'casesIntro';
 
 export const COLLECTION_GLOBS: Record<CollectionName, string> = {
   cases: 'cases/*.md',
   career: 'career/*.md',
   hero: 'home/hero.md',
   process: 'home/process.md',
+  casesIntro: 'home/cases.md',
 };
 
 export interface Roots {

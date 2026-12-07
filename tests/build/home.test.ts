@@ -61,3 +61,21 @@ test('section labels count only the sections shown', async () => {
   expect(label(await home('content-zero')))
     .toEqual(['01 · Career', '02 · Process', '03 · Stack', '04 · Contact']);
 });
+
+test('the Cases framing sentence renders only when home/cases.md exists', async () => {
+  const all = await home('content-all');
+  const intro = all.querySelector('#cases [data-cases-intro]');
+  expect(intro?.tagName).toBe('P');
+  expect(intro!.classList.contains('section-sub')).toBe(true);
+  expect(intro!.text.trim()).toBe('Fixture cases framing sentence. Not real content.');
+  const one = await home('content-one');
+  expect(one.querySelector('[data-section="cases"]')).not.toBeNull();
+  expect(one.querySelector('[data-cases-intro]')).toBeNull();
+  expect(one.text).not.toContain('Missing content');
+});
+test('the Career sub-line renders under the Career title', async () => {
+  for (const name of ['content-all', 'content-zero']) {
+    const sub = (await home(name)).querySelector('#career-title + p.section-sub');
+    expect(sub?.text.trim(), name).toBe('Why I can tell when generated code is wrong.');
+  }
+});

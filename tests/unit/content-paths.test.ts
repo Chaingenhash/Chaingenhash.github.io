@@ -16,3 +16,7 @@ test('a slug both approved and still a draft is reported', () => {
   expect(findDuplicateSlugs(['src/content/cases/alpha.md', '.private/drafts/cases/alpha.md', 'src/content/cases/beta.md']))
     .toEqual([{ slug: 'alpha', paths: ['src/content/cases/alpha.md', '.private/drafts/cases/alpha.md'] }]);
 });
+test('the Cases framing sentence is read from home/cases.md, and from drafts in preview', () => {
+  expect(contentPatterns('casesIntro', { root: 'src/content', draftsRoot: '.private/drafts' }))
+    .toEqual(['src/content/home/cases.md', '.private/drafts/home/cases.md']);
+});

@@ -16,6 +16,7 @@ const rows = await Promise.all(career.map(async (entry) => ({ entry, Body: (awai
   <div class="col">
     <p class="mono section-label" data-section-label>{label}</p>
     <h2 class="section-title" id="career-title">{site.headings.career.title}</h2>
+    <p class="section-sub">{site.headings.career.sub}</p>
     {
       rows.length > 0 ? (
         <ol class="jobs">
