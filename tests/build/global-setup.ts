@@ -15,9 +15,11 @@ function buildEnv(name: string): NodeJS.ProcessEnv {
 }
 
 /**
- * Builds every tests/fixtures/content-* directory strictly one after another (the builds share
- * Astro's cache and data store, so `--force` clears the content layer: no entry of one fixture
- * survives into the next), then records each result for buildFixture() to read.
+ * Builds every tests/fixtures/content-* directory strictly one after another, then records each
+ * result for buildFixture() to read. The builds share Astro's data store; the glob loader already
+ * drops entries whose files are gone, and `--force` makes each fixture build start from an empty
+ * content layer, so it does not print "multiple entries with the same slug" warnings when the same
+ * id arrives from a different fixture path.
  * Builds that fail are recorded with their exit code; their output never reaches the console.
  */
 export default function setup(): void {
