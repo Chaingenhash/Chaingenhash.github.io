@@ -137,3 +137,75 @@ describe('what is scanned', () => {
     expect(r.stdout).toMatch(/FAILED/);
   });
 });
+
+describe('history', () => {
+  test('a name committed and later removed fails, naming the commit that added it', () => {
+    repo();
+    list('Acme Widgets\n');
+    put('notes.md', 'built for Acme Widgets\n');
+    git('add', 'notes.md');
+    git('commit', '-q', '-m', 'add notes');
+    const added = git('rev-parse', '--short', 'HEAD');
+    put('notes.md', 'built for a client\n');
+    git('commit', '-q', '-am', 'reword notes');
+    const r = run();
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain(`${added} notes.md`);
+    expect(r.stdout).toMatch(/history must be rewritten before anything is pushed/);
+    expect(r.stdout).toMatch(/3 commits/);
+    expect(r.stdout.toLowerCase()).not.toContain('acme');
+  });
+  test('a name never committed passes, and commits on other branches are scanned too', () => {
+    repo();
+    list('Acme Widgets\n');
+    put('notes.md', 'built for a client\n');
+    git('add', 'notes.md');
+    git('commit', '-q', '-m', 'add notes');
+    expect(run().status).toBe(0);
+    git('checkout', '-q', '-b', 'side');
+    put('side.md', 'Acme\nWidgets\n');
+    git('add', 'side.md');
+    git('commit', '-q', '-m', 'side work');
+    const side = git('rev-parse', '--short', 'HEAD');
+    git('checkout', '-q', 'main');
+    const r = run();
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain(`${side} side.md`);
+  });
+  test('a name in a commit message on another branch is reported as <sha> message', () => {
+    repo();
+    list('Acme Widgets\n');
+    git('checkout', '-q', '-b', 'side');
+    git('commit', '-q', '--allow-empty', '-m', 'tidy\n\nfor acme widgets');
+    const side = git('rev-parse', '--short', 'HEAD');
+    git('checkout', '-q', 'main');
+    const r = run();
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain(`${side} message`);
+  });
+  test('a repository with no commits yet passes', () => {
+    git('init', '-q');
+    list('Acme Widgets\n');
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/0 commits/);
+  });
+});
+
+test('history: a name in the root commit or in an added path is found', () => {
+  git('init', '-q');
+  put('.gitignore', '.private/\n');
+  put('first.md', 'for Acme Widgets\n');
+  git('add', '.');
+  git('commit', '-q', '-m', 'root');
+  const root = git('rev-parse', '--short', 'HEAD');
+  git('rm', '-q', 'first.md');
+  put('acme-widgets/empty.md', '');
+  git('add', '.');
+  git('commit', '-q', '-m', 'second');
+  const second = git('rev-parse', '--short', 'HEAD');
+  list('Acme Widgets\nacme-widgets\n');
+  const r = run();
+  expect(r.stdout).toContain(`${root} first.md`);
+  expect(r.stdout).toContain(`${second} acme-widgets/empty.md`);
+});

@@ -35,7 +35,7 @@ Review the staged change, then commit it. The real site does not build until the
 
 ## Private-name check
 
-`pnpm check:private` scans tracked files, built output and commit messages for names on a private list. The list lives only in the git-ignored `.private/denylist.txt`. A pre-push hook runs the check; `pnpm install` installs it. Without the list the check cannot do its job, so keep it on each machine you push from. `pnpm check:private --file <path>...` scans only the given files.
+`pnpm check:private` scans tracked files, built output (`dist/`, when present) and git history for names on a private list. History means every commit reachable from any local branch or tag: its message and every line it added, because a push publishes history, not only the latest files. A name that was committed and later edited out still fails the check, reported as `<short sha> <path>`; history must then be rewritten before anything is pushed. The list lives only in the git-ignored `.private/denylist.txt`. A pre-push hook runs the check; `pnpm install` installs it. Without the list the check cannot do its job, so keep it on each machine you push from. `pnpm check:private --file <path>...` scans only the given files.
 
 The list format:
 

@@ -1,4 +1,5 @@
-// Scans tracked files, built output and commit messages for names on the private list.
+// Scans tracked files, built output and git history (messages and added lines of every commit
+// reachable from any local ref) for names on the private list.
 // Exit codes: 0 clean (or no list: skipped, said loudly), 1 a private name or a tracked .private,
 // 2 the check could not run (usage, unusable list, nothing to scan, a git error).
 // Hits are reported by location only: the matched term is never printed.
@@ -129,6 +130,61 @@ function scanFiles(paths) {
   return scanned;
 }
 
+/**
+ * Every commit reachable from any local ref: its message, and the lines it added to text files
+ * (one pass of `git log --all -p`). A hit is reported as "<short sha> <path>" or
+ * "<short sha> message". Returns the number of commits scanned.
+ */
+function scanHistory() {
+  // Pinned options, so personal git config cannot change what is shown or how it is laid out.
+  const log = git([
+    '-c', 'core.quotePath=false', '-c', 'log.showRoot=true', 'log', '--all', '-p', '--no-renames', '--no-color',
+    '--no-ext-diff', '--no-textconv', '--no-show-signature', '--src-prefix=a/', '--dst-prefix=b/',
+    '--format=%x01%h%n%B%x02',
+  ]);
+  let commits = 0;
+  let historyHits = 0;
+  const report = (message) => { historyHits++; fail(message); };
+  for (const record of log.split('\x01').filter(Boolean)) {
+    commits++;
+    const end = record.indexOf('\x02');
+    const nl = record.indexOf('\n');
+    const sha = record.slice(0, nl);
+    if (findPrivateNames(record.slice(nl + 1, end), entries).length > 0) report(`${sha} message  private name`);
+    /** @type {Map<string, string[]>} */
+    const added = new Map();
+    let path = null;
+    let inHunk = false;
+    for (const line of record.slice(end + 1).split('\n')) {
+      if (line.startsWith('diff --git ')) {
+        // "diff --git a/<path> b/<path>": with renames off both halves are the same path.
+        // This names files that have no "+++" line, such as an empty file.
+        const rest = line.slice('diff --git a/'.length);
+        path = rest.slice(0, (rest.length - 3) / 2);
+        if (!added.has(path)) added.set(path, []);
+        inHunk = false;
+      } else if (!inHunk && line.startsWith('+++ ')) {
+        const target = line.slice(4);
+        path = target === '/dev/null' ? null : target.replace(/^b\//, '');
+        if (path !== null && !added.has(path)) added.set(path, []);
+      } else if (line.startsWith('@@')) {
+        inHunk = true;
+      } else if (inHunk && path !== null && line.startsWith('+')) {
+        added.set(path, [...(added.get(path) ?? []), line.slice(1)]);
+      }
+    }
+    for (const [file, lines] of added) {
+      if (findPrivateNames(file, entries).length > 0 || findPrivateNames(lines.join('\n'), entries).length > 0) {
+        report(`${sha} ${file}  private name in a line this commit added`);
+      }
+    }
+  }
+  if (historyHits > 0) {
+    console.log('A private name is in git history: history must be rewritten before anything is pushed.');
+  }
+  return commits;
+}
+
 const counts = [`${entries.length} entries`];
 if (fileMode) {
   const files = args.slice(1);
@@ -140,13 +196,7 @@ if (fileMode) {
   counts.push(`${scanFiles(files)} files`);
 } else {
   counts.push(`${scanFiles(git(['ls-files', '-z']).split('\0').filter(Boolean))} tracked files`);
-  const log = git(['log', '--format=%x01%h%n%B']);
-  const commits = log.split('\x01').filter(Boolean);
-  for (const chunk of commits) {
-    const nl = chunk.indexOf('\n');
-    scan(`${chunk.slice(0, nl)} message`, chunk.slice(nl + 1));
-  }
-  counts.push(`${commits.length} commits`);
+  counts.push(`${scanHistory()} commits`);
   if (existsSync(join(cwd, 'dist'))) counts.push(`${scanFiles(walk('dist'))} built files`);
 }
 const binaries = skipped.length === 0
