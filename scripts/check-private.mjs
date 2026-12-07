@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { findPrivateNames, parseDenylist } from './lib/private-names.mjs';
+import { findPrivateNames, htmlTextView, parseDenylist } from './lib/private-names.mjs';
 
 const DENYLIST = '.private/denylist.txt';
 const SKIP_EXT = /\.(woff2|png|jpe?g|gif|ico|pdf)$/i;
@@ -60,17 +60,34 @@ if (!existsSync(listPath)) {
 }
 const entries = parseDenylist(readFileSync(listPath, 'utf8'));
 
+// Hits are reported by location only: the matched term is never printed.
 /** @param {string} label @param {string} text */
 function scan(label, text) {
-  for (const hit of findPrivateNames(text, entries)) fail(`${label}:${hit.line}:${hit.column}  ${hit.term}`);
+  for (const hit of findPrivateNames(text, entries)) fail(`${label}:${hit.line}:${hit.column}  private name`);
+}
+
+/** HTML is also read as rendered text, where tags and character references no longer split a name. */
+/** @param {string} label @param {string} html */
+function scanRendered(label, html) {
+  const counts = (text) => {
+    const byTerm = new Map();
+    for (const { term } of findPrivateNames(text, entries)) byTerm.set(term, (byTerm.get(term) ?? 0) + 1);
+    return byTerm;
+  };
+  const raw = counts(html);
+  for (const [term, n] of counts(htmlTextView(html))) {
+    for (let i = raw.get(term) ?? 0; i < n; i++) fail(`${label}  private name in rendered text`);
+  }
 }
 
 /** @param {string[]} paths */
 function scanFiles(paths) {
   for (const path of [...new Set(paths)].sort()) {
-    for (const hit of findPrivateNames(path, entries)) fail(`${path}:0:0  ${hit.term}`);
+    if (findPrivateNames(path, entries).length > 0) fail(`${path}:0:0  private name in the path`);
     if (!existsSync(join(cwd, path)) || !statSync(join(cwd, path)).isFile() || !isText(join(cwd, path))) continue;
-    scan(path, readFileSync(join(cwd, path), 'utf8'));
+    const text = readFileSync(join(cwd, path), 'utf8');
+    scan(path, text);
+    if (/\.html?$/i.test(path)) scanRendered(path, text);
   }
 }
 

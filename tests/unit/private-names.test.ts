@@ -51,7 +51,7 @@ test('skips with exit 0 when the list is absent', () => {
   expect(r.status).toBe(0);
   expect(r.stdout.trim()).toBe('private-name check skipped: .private/denylist.txt not found');
 });
-test('--file scans only the given files and reports path:line:column  term', () => {
+test('--file scans only the given files and reports path:line:column, never the term', () => {
   mkdirSync(join(cwd, '.private'));
   writeFileSync(join(cwd, '.private/denylist.txt'), 'Acme Widgets\n');
   writeFileSync(join(cwd, 'clean.md'), 'nothing\n');
@@ -59,13 +59,13 @@ test('--file scans only the given files and reports path:line:column  term', () 
   expect(run('--file', 'clean.md').status).toBe(0);
   const r = run('--file', 'clean.md', 'dirty.md');
   expect(r.status).toBe(1);
-  expect(r.stdout.trim()).toBe('dirty.md:2:3  Acme Widgets');
+  expect(r.stdout.trim()).toBe('dirty.md:2:3  private name');
 });
 test('--file reports a path hit at 0:0, errors on a missing file and on no files', () => {
   mkdirSync(join(cwd, '.private'));
   writeFileSync(join(cwd, '.private/denylist.txt'), 'Acme Widgets\n');
   writeFileSync(join(cwd, 'acme widgets.md'), 'ok\n');
-  expect(run('--file', 'acme widgets.md').stdout.trim()).toBe('acme widgets.md:0:0  Acme Widgets');
+  expect(run('--file', 'acme widgets.md').stdout.trim()).toBe('acme widgets.md:0:0  private name in the path');
   expect(run('--file', 'nope.md').status).toBe(2);
   expect(run('--file').status).toBe(2);
   expect(run('--bogus').status).toBe(2);
