@@ -8,8 +8,16 @@ const TOKENS = join('src', 'styles', 'tokens.css');
 
 const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 const FUNCS = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/gi;
-const NAMED_DECL =
-  /(?:^|[;{\s])(?:color|background(?:-color)?|border(?:-[a-z]+)*-color|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|text-decoration-color|caret-color|accent-color)\s*:[^;}]*?(?<![\w-])(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)(?![\w-])/i;
+const NAMES =
+  'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen';
+const NAME = `(?<![\\w-])(?:${NAMES})(?![\\w-])`;
+const PROPS =
+  'color|background(?:-color)?|border(?:-[a-z]+)*-color|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|stop-color|flood-color|lighting-color|text-decoration(?:-color)?|caret-color|accent-color|column-rule(?:-color)?|box-shadow|text-shadow|scrollbar-color';
+// CSS declaration, also inside style="..." (quote counts as a boundary).
+const NAMED_DECL = new RegExp(`(?:^|[;{\\s"'])(?:${PROPS})\\s*:[^;}"']*?${NAME}`, 'i');
+// Presentation attribute such as fill="white".
+const NAMED_ATTR = new RegExp(`\\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\\s*=\\s*["']\\s*${NAME}`, 'i');
+const namedColour = (s: string) => NAMED_DECL.test(s) || NAMED_ATTR.test(s);
 const FLARE_TEXT = /(^|[;{\s])color\s*:\s*var\(--flare\)/;
 
 const hexes = (s: string) => s.match(HEX) ?? [];
@@ -43,9 +51,28 @@ describe('detection helpers catch bad samples', () => {
     expect(('a { color: hsl(1 2% 3%) }'.match(FUNCS) ?? []).length).toBe(1);
   });
   test('named colours', () => {
-    expect(NAMED_DECL.test('a { color: red; }')).toBe(true);
-    expect(NAMED_DECL.test('a { color: transparent; border: none; }')).toBe(false);
-    expect(NAMED_DECL.test('a { color: var(--silk); }')).toBe(false);
+    expect(namedColour('a { color: red; }')).toBe(true);
+    expect(namedColour('a { color: transparent; border: none; }')).toBe(false);
+    expect(namedColour('a { color: var(--silk); }')).toBe(false);
+    expect(namedColour('a { white-space: nowrap; font-family: Georgia, serif; }')).toBe(false);
+    expect(namedColour('a { background: color-mix(in srgb, var(--silk) 66%, transparent); }')).toBe(false);
+  });
+  test('SVG presentation attributes', () => {
+    expect(namedColour('<path fill="white" />')).toBe(true);
+    expect(namedColour("<path stroke='red' />")).toBe(true);
+    expect(namedColour('<path fill="var(--silk)" stroke="currentColor" />')).toBe(false);
+    expect(namedColour('<path fill="none" />')).toBe(false);
+  });
+  test('inline style attributes', () => {
+    expect(namedColour('<p style="color:red">x</p>')).toBe(true);
+    expect(namedColour('<p style="margin:0;background-color: blue">x</p>')).toBe(true);
+    expect(namedColour('<p style="color:var(--silk)">x</p>')).toBe(false);
+  });
+  test('shadow and scrollbar properties', () => {
+    expect(namedColour('a { box-shadow: 0 0 4px black; }')).toBe(true);
+    expect(namedColour('a { text-shadow: 1px 1px red; }')).toBe(true);
+    expect(namedColour('a { scrollbar-color: gray transparent; }')).toBe(true);
+    expect(namedColour('a { box-shadow: 0 0 0 3px var(--silk); }')).toBe(false);
   });
   test('flare as text colour', () => {
     expect(FLARE_TEXT.test('a { color: var(--flare); }')).toBe(true);
@@ -69,7 +96,7 @@ describe('palette lint', () => {
   test('no rgb()/hsl() or named colours outside tokens.css', () => {
     for (const f of sources.filter((s) => s.rel !== TOKENS)) {
       expect(f.text.match(FUNCS) ?? [], f.rel).toEqual([]);
-      expect(NAMED_DECL.test(f.text), f.rel).toBe(false);
+      expect(namedColour(f.text), f.rel).toBe(false);
     }
   });
 
