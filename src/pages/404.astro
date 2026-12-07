@@ -6,7 +6,7 @@ import { loadSite } from '../lib/load';
 const { sections } = await loadSite();
 ---
 
-<Base title={`Page not found · ${site.name}`} nav={sections.nav}>
+<Base title={`Page not found · ${site.name}`} nav={sections.nav} canonical={false}>
   <section class="not-found">
     <div class="col">
       <p class="mono dim">404</p>

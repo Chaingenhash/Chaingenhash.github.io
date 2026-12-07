@@ -2,6 +2,7 @@
   "name": "portfolio",
   "version": "0.0.1",
   "private": true,
+  "packageManager": "pnpm@11.5.3",
   "type": "module",
   "engines": {
     "node": ">=22.23.4"
@@ -15,6 +16,7 @@
     "approve": "node scripts/approve.mjs",
     "prepare": "node scripts/install-hooks.mjs",
     "fonts:seals": "node scripts/subset-seal-font.mjs",
+    "og": "node scripts/make-og.mjs",
     "test:e2e": "playwright test",
     "verify": "pnpm test && pnpm test:e2e"
   },

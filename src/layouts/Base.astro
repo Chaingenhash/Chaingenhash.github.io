@@ -9,9 +9,13 @@ interface Props {
   title: string;
   description?: string;
   nav: { label: string; href: string }[];
+  /** False on pages that must not claim a canonical URL, such as the 404 page. */
+  canonical?: boolean;
 }
 
-const { title, description = site.description, nav } = Astro.props;
+const { title, description = site.description, nav, canonical = true } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL('/og.png', site.url).href;
 ---
 
 <!doctype html>
@@ -21,6 +25,13 @@ const { title, description = site.description, nav } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
