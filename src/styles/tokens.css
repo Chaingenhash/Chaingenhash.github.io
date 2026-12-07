@@ -16,6 +16,7 @@
   --silk-edge: color-mix(in srgb, var(--silk) 40%, transparent);
   --silk-line: color-mix(in srgb, var(--silk) 20%, transparent);
   --navy-edge: color-mix(in srgb, var(--navy) 35%, transparent);
+  --navy-line: color-mix(in srgb, var(--navy) 20%, transparent);
 
   --col: 1080px;
   --prose: 68ch;

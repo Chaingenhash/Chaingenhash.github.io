@@ -36,6 +36,12 @@ const sources = walk(join(root, 'src'), ['.css', '.astro']).map((p) => ({
   rel: relative(root, p),
   text: readFileSync(p, 'utf8'),
 }));
+// Content (Markdown) never carries inline styles. The hex rule does not apply: prose may say "#1234".
+const markdown = walk(join(root, 'src'), ['.md']).map((p) => ({
+  rel: relative(root, p),
+  text: readFileSync(p, 'utf8'),
+}));
+const INLINE_STYLE = /<[a-z][^>]*\sstyle\s*=|<style[\s>]/i;
 const svgs = walk(join(root, 'public'), ['.svg']).map((p) => ({
   rel: relative(root, p),
   text: readFileSync(p, 'utf8'),
@@ -74,6 +80,14 @@ describe('detection helpers catch bad samples', () => {
     expect(namedColour('a { scrollbar-color: gray transparent; }')).toBe(true);
     expect(namedColour('a { box-shadow: 0 0 0 3px var(--silk); }')).toBe(false);
   });
+  test('inline styles in Markdown', () => {
+    expect(INLINE_STYLE.test('<span style="color: var(--silk)">x</span>')).toBe(true);
+    expect(INLINE_STYLE.test("<p class='a' style='margin:0'>x</p>")).toBe(true);
+    expect(INLINE_STYLE.test('<style>p { margin: 0 }</style>')).toBe(true);
+    expect(INLINE_STYLE.test('<STYLE type="text/css">')).toBe(true);
+    expect(INLINE_STYLE.test('Issue #1234 changed the style of the report.')).toBe(false);
+    expect(INLINE_STYLE.test('The styles= option and a <stylesheet> mention.')).toBe(false);
+  });
   test('flare as text colour', () => {
     expect(FLARE_TEXT.test('a { color: var(--flare); }')).toBe(true);
     expect(FLARE_TEXT.test('a { background-color: var(--flare); }')).toBe(false);
@@ -102,6 +116,10 @@ describe('palette lint', () => {
 
   test('flare is never a text colour', () => {
     for (const f of sources) expect(FLARE_TEXT.test(f.text), f.rel).toBe(false);
+  });
+
+  test('Markdown under src/ has no inline style attribute or <style> element', () => {
+    for (const f of markdown) expect(INLINE_STYLE.test(f.text), f.rel).toBe(false);
   });
 
   test('public SVGs use only the spec hex values', () => {

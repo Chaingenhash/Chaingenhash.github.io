@@ -384,6 +384,33 @@ main:focus {
   outline-color: var(--navy);
 }
 
+/* Markdown inside the sheet keeps navy ink: the silk tints below would vanish on silk. */
+.prose blockquote li::marker,
+.prose blockquote th {
+  color: var(--navy-dim);
+}
+
+.prose blockquote th,
+.prose blockquote td {
+  border-bottom-color: var(--navy-line);
+}
+
+.prose blockquote th {
+  border-bottom-color: var(--navy-edge);
+}
+
+/* A thematic break: a hairline in the palette, not the browser's grey inset rule. */
+.prose hr {
+  height: 0;
+  margin-block: 2.2em;
+  border: 0;
+  border-top: 1px solid var(--silk-edge);
+}
+
+.prose blockquote hr {
+  border-top-color: var(--navy-edge);
+}
+
 /* Measured numbers. Cells hyphenate, and may break anywhere as a last resort, so the table
    shrinks to the column instead of scrolling. */
 .prose table {

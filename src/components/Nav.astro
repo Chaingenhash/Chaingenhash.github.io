@@ -30,6 +30,8 @@ const { items } = Astro.props;
   }
 
   li + li::before {
+    /* Plain form first: browsers without alt-text support drop the second declaration. */
+    content: '·';
     content: '·' / '';
     padding-inline: 8px;
     color: var(--silk-dim);

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { CASE_HEADINGS } from '../../src/lib/case-body';
 import { buildFixture, home } from './helpers';
@@ -91,4 +93,13 @@ test('the Career sub-line renders under the Career title', async () => {
     const sub = (await home(name)).querySelector('#career-title + p.section-sub');
     expect(sub?.text.trim(), name).toBe('Why I can tell when generated code is wrong.');
   }
+});
+
+// Older browsers drop a `content` declaration with alt text, so a plain one must come first and survive the build.
+test('the nav separator keeps a plain content fallback before the alt-text form', async () => {
+  const { outDir } = await buildFixture('content-all');
+  const dir = join(outDir, '_astro');
+  const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n')
+    + readFileSync(join(outDir, 'index.html'), 'utf8');
+  expect(css).toMatch(/content:\s*["']·["'];\s*content:\s*["']·["']\s*\/\s*["']["']/);
 });

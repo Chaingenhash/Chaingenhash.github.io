@@ -49,6 +49,19 @@ Fixture paragraph under "What the first build got wrong" for case alpha. Not rea
 
 > Fixture excerpt quoted from a fixture spec, with `fixtureCode` and [a fixture link](https://example.com/fixture-alpha-quote). Not real content.
 
+> Fixture excerpt with a list, a rule and a table. Not real content.
+>
+> - Fixture quoted bullet one.
+> - Fixture quoted bullet two.
+>
+> ***
+>
+> | Fixture key | Fixture value |
+> | --- | --- |
+> | Fixture row | 7 |
+
+***
+
 ```ts
 // Fixture code block. Not real content.
 export function fixtureAlpha(input: string): string {

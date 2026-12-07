@@ -4,8 +4,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { site } from '../src/data/site.ts';
 import { sealTilt } from '../src/lib/seal.ts';
+import { SEAL_GLYPHS } from '../src/data/seal-glyphs.ts';
+import { glyphRange } from './lib/og-glyph.mjs';
 
 const GLYPH = '証';
+// Derived from GLYPH, and fails if GLYPH is not in the seal font subset.
+const GLYPH_RANGE = glyphRange(GLYPH, SEAL_GLYPHS);
 const TARGET = 'public/og.png';
 const faces = {
   latin: 'node_modules/@fontsource/shippori-mincho/files/shippori-mincho-latin-700-normal.woff2',
@@ -18,7 +22,7 @@ const host = new URL(site.url).host;
 const html = `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 @font-face { font-family: 'Shippori Mincho'; font-weight: 700; src: url(${await uri(faces.latin)}) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Shippori Mincho'; font-weight: 700; src: url(${await uri(faces.glyphs)}) format('woff2'); unicode-range: U+5199, U+8A18, U+6574, U+7FD2, U+8A3C; }
+@font-face { font-family: 'Shippori Mincho'; font-weight: 700; src: url(${await uri(faces.glyphs)}) format('woff2'); unicode-range: ${GLYPH_RANGE}; }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url(${await uri(faces.mono)}) format('woff2'); }
 :root { --navy: #0D3651; --flare: #EB313F; --silk: #FFF7AE; }
 * { margin: 0; box-sizing: border-box; }

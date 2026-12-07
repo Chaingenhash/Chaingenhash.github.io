@@ -551,7 +551,7 @@ test('reports line and column', () =>
 
 - [ ] **Step 1: Draft the four files** from the approved mockup's copy and the author's public résumé. Career bullets stay at résumé level of detail: domain and stack, no client, no internal metric. The WalliD entry may carry `links` to that employer's public open-source repositories.
 - [ ] **Step 2: Run `pnpm dev:drafts`** and give the author the local URL. He rewrites the stance line and the bullets in his own words. Nothing here is published as drafted.
-- [ ] **Step 3: For each file the author approves by name, run `pnpm approve <path>`,** then `pnpm check:private` and `pnpm verify`. Expected: all pass.
+- [ ] **Step 3: For each file the author approves by name, run `pnpm approve <path>`,** then `pnpm check:private` and `pnpm verify`, and, once the hero and at least one career file are approved (before that the real build fails by design), `pnpm verify:site`. Expected: all pass.
 - [ ] **Step 4: Commit each approved file separately,** for example `content: approve hero`.
 
 ---
@@ -559,16 +559,16 @@ test('reports line and column', () =>
 ### Task 10: Cases 01 to 04, drafted from evidence then approved
 
 **Files:**
-- Create (untracked): `.private/drafts/cases/{phonecam,transcriba,katazuke,lazyhabit}.md` and, beside each, `<slug>.sources.md`
+- Create (untracked): `.private/drafts/cases/{phonecam,transcriba,katazuke,lazyhabit}.md`, and for each an evidence file `.private/sources/<slug>.md`. Never put evidence notes inside `.private/drafts/`: a `*.md` file beside a draft is loaded as a case in preview and breaks the build.
 - Create on approval: `src/content/cases/<slug>.md`
 
 Fixed front matter from the spec: orders 1 to 4; seals `写` capture, `記` record, `整` put in order, `習` practice; names, one-line titles and stack as in the spec's table. Evidence folders and files are listed in the spec under "Where case content comes from". Do one case at a time, phonecam first.
 
 - [ ] **Step 1: Check the kanji.** Look up each of the five seal glyphs in a Japanese dictionary and confirm the caption is among its listed meanings. Report any mismatch to the author with a proposed replacement before drafting. Changing a glyph means updating `SEAL_GLYPHS` and re-running `pnpm fonts:seals`.
-- [ ] **Step 2: For one case, read the evidence and write `<slug>.sources.md`:** every claim the draft will make, each with the file and line or the commit that supports it. Start from the spec's seed stories and re-verify each against its source. Drop any claim with no source.
+- [ ] **Step 2: For one case, read the evidence and write `.private/sources/<slug>.md`:** every claim the draft will make, each with the file and line or the commit that supports it. Start from the spec's seed stories and re-verify each against its source. Drop any claim with no source.
 - [ ] **Step 3: Write the draft.** Four H2 sections with the exact labels. "What the first build got wrong" says who caught the defect: the review pass, or the author testing on real hardware. Numbers carry their test conditions. Excerpts from the project's own spec or findings are short blockquotes. Write the four `short` answers. Set `repo` only for a repository that is public on the day of approval. Leave "Problem" as a clearly marked draft for the author to rewrite.
-- [ ] **Step 4: Run `pnpm dev:drafts`** and give the author the case URL and the sources file. He rewrites "Problem", corrects anything he would not defend at a whiteboard, and approves or rejects.
-- [ ] **Step 5: On approval run `pnpm approve cases/<slug>.md`,** then `pnpm check:private` and `pnpm verify`. Expected: all pass. Commit `content: approve <slug> case`. The sources file stays in `.private/`.
+- [ ] **Step 4: Run `pnpm dev:drafts`** and give the author the case URL and `.private/sources/<slug>.md`. He rewrites "Problem", corrects anything he would not defend at a whiteboard, and approves or rejects.
+- [ ] **Step 5: On approval run `pnpm approve cases/<slug>.md`,** then `pnpm check:private`, `pnpm verify` and `pnpm verify:site`. Expected: all pass. Commit `content: approve <slug> case`. The sources file stays in `.private/sources/`.
 - [ ] **Step 6: Repeat Steps 2 to 5** for transcriba, katazuke and lazyhabit.
 
 ---
@@ -584,7 +584,7 @@ Front matter: order 5; name `at work`; seal `証`, caption `proof`; title and st
 - [ ] **Step 1: Interview the author** for the four answers. He supplies the material; nothing is read from work folders into this repository or its drafts beyond what he dictates.
 - [ ] **Step 2: Draft at résumé level of detail:** domain, architecture decisions, standards and stack. No client, no country, no codename, no internal metric, no screenshot.
 - [ ] **Step 3: Run `pnpm check:private --file .private/drafts/cases/credential-platform.md`.** Expected: nothing found. Then the author reads every sentence against the spec's first anti-goal; the check is a net, not the judgment.
-- [ ] **Step 4: On his approval run `pnpm approve cases/credential-platform.md`,** `pnpm check:private`, `pnpm verify`. Commit `content: approve work case`.
+- [ ] **Step 4: On his approval run `pnpm approve cases/credential-platform.md`,** `pnpm check:private`, `pnpm verify`, `pnpm verify:site`. Commit `content: approve work case`.
 
 ---
 
@@ -592,8 +592,8 @@ Front matter: order 5; name `at work`; seal `証`, caption `proof`; title and st
 
 Every step that changes something public waits for the author's explicit go, given at the time.
 
-- [ ] **Step 1: Confirm launch content.** Hero and career approved and at least one case published. Run `pnpm build && SITE_DIR=dist pnpm test:e2e && pnpm check:private`. Expected: all pass on the real build. Then do the manual keyboard pass on `pnpm preview`: Tab through the home page and one case page, confirming every link is reachable, in reading order, with a visible focus ring.
-- [ ] **Step 2: Résumé.** Ask the author for the PDF path. Run `pdfinfo <file>` and read Title, Author, Creator and Producer. If any holds something private, rebuild without document metadata (`qpdf --empty --pages <in> -- <out>`) and re-check. On his go, copy it to `public/resume.pdf`, run `pnpm verify`, commit `content: add résumé`.
+- [ ] **Step 1: Confirm launch content.** Hero and career approved and at least one case published. Run `pnpm verify:site`. Expected: all pass on the real build. Then do the manual keyboard pass on `pnpm preview`: Tab through the home page and one case page, confirming every link is reachable, in reading order, with a visible focus ring.
+- [ ] **Step 2: Résumé.** Ask the author for the PDF path. Run `pdfinfo <file>` and read Title, Author, Creator and Producer. If any holds something private, rebuild without document metadata (`qpdf --empty --pages <in> -- <out>`) and re-check. Scan its text too: `pdftotext <file> <tmp file>` then `pnpm check:private --file <tmp file>`. Expected: nothing found. On his go, copy it to `public/resume.pdf`, run `pnpm verify:site`, commit `content: add résumé`.
 - [ ] **Step 3: Merge `feat/site` into `main` locally** once the whole-branch review is done.
 - [ ] **Step 4: On the author's go, connect and push without force.** Add `origin` as the existing `chaingenhash.github.io` repository, fetch, and push `main` as a new branch. The old default branch and its placeholder README are left untouched.
 - [ ] **Step 5: On the author's go, switch the repository's default branch to `main` and its Pages source to GitHub Actions.**
