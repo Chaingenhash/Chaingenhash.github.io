@@ -49,23 +49,23 @@ const run = (...args: string[]) => spawnSync('node', [script, ...args], { cwd, e
 test('skips with exit 0 when the list is absent', () => {
   const r = run();
   expect(r.status).toBe(0);
-  expect(r.stdout.trim()).toBe('private-name check skipped: .private/denylist.txt not found');
+  expect(r.stdout.trim()).toBe('private-name check SKIPPED: no list at .private/denylist.txt — nothing was checked');
 });
 test('--file scans only the given files and reports path:line:column, never the term', () => {
   mkdirSync(join(cwd, '.private'));
   writeFileSync(join(cwd, '.private/denylist.txt'), 'Acme Widgets\n');
   writeFileSync(join(cwd, 'clean.md'), 'nothing\n');
   writeFileSync(join(cwd, 'dirty.md'), 'x\n  ACME WIDGETS\n');
-  expect(run('--file', 'clean.md').status).toBe(0);
+  expect(run('--file', 'clean.md').stdout.trim()).toBe('private-name check passed: 1 entries, 1 files, 0 binary files skipped');
   const r = run('--file', 'clean.md', 'dirty.md');
   expect(r.status).toBe(1);
-  expect(r.stdout.trim()).toBe('dirty.md:2:3  private name');
+  expect(r.stdout.trim().split('\n')[0]).toBe('dirty.md:2:3  private name');
 });
 test('--file reports a path hit at 0:0, errors on a missing file and on no files', () => {
   mkdirSync(join(cwd, '.private'));
   writeFileSync(join(cwd, '.private/denylist.txt'), 'Acme Widgets\n');
   writeFileSync(join(cwd, 'acme widgets.md'), 'ok\n');
-  expect(run('--file', 'acme widgets.md').stdout.trim()).toBe('acme widgets.md:0:0  private name in the path');
+  expect(run('--file', 'acme widgets.md').stdout.trim().split('\n')[0]).toBe('acme widgets.md:0:0  private name in the path');
   expect(run('--file', 'nope.md').status).toBe(2);
   expect(run('--file').status).toBe(2);
   expect(run('--bogus').status).toBe(2);

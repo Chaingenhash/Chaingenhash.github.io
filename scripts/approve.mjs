@@ -3,18 +3,24 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { findPrivateNames, parseDenylist } from './lib/private-names.mjs';
+import { denylistProblems, findPrivateNames, parseDenylist } from './lib/private-names.mjs';
 
 const DRAFTS = '.private/drafts';
 const CONTENT = 'src/content';
 const DENYLIST = '.private/denylist.txt';
+// A blockquote line (nested or not) whose text starts with the word DRAFT, in any case, bare or emphasised.
+const DRAFT_MARKER = /^\s*(?:>\s*)+[*_]*draft(?![\p{L}\p{N}])/iu;
 
 /**
  * @param {string} relPath path relative to .private/drafts
  * @param {{ cwd: string, denylist: import('./lib/private-names.mjs').DenyEntry[] | null, stage?: boolean }} opts
+ *   denylist must hold at least one entry: approving without the private-name check is refused.
  * @returns {{ from: string, to: string }}
  */
 export function approve(relPath, { cwd, denylist, stage = true }) {
+  if (denylist === null || denylist.length === 0) {
+    throw new Error(`no private-name list at ${DENYLIST} (or it has no entries): approve needs it to check the draft`);
+  }
   const draftsDir = resolve(cwd, DRAFTS);
   const fromAbs = resolve(draftsDir, relPath);
   const inside = relative(draftsDir, fromAbs);
@@ -30,13 +36,11 @@ export function approve(relPath, { cwd, denylist, stage = true }) {
   if (existsSync(toAbs)) throw new Error(`${to}: already approved (destination exists)`);
 
   const text = readFileSync(fromAbs, 'utf8');
-  const marker = text.split(/\r?\n/).findIndex((l) => /^\s*> DRAFT/.test(l));
+  const marker = text.split(/\r?\n/).findIndex((l) => DRAFT_MARKER.test(l));
   if (marker !== -1) throw new Error(`${from}: draft marker still present at line ${marker + 1}`);
 
-  if (denylist !== null) {
-    const [hit] = findPrivateNames(text, denylist);
-    if (hit) throw new Error(`${from}: private name at line ${hit.line}, column ${hit.column}`);
-  }
+  const [hit] = findPrivateNames(text, denylist);
+  if (hit) throw new Error(`${from}: private name at line ${hit.line}, column ${hit.column}`);
 
   mkdirSync(dirname(toAbs), { recursive: true });
   renameSync(fromAbs, toAbs);
@@ -53,7 +57,13 @@ function main() {
   const cwd = process.cwd();
   try {
     const listPath = join(cwd, DENYLIST);
-    const denylist = existsSync(listPath) ? parseDenylist(readFileSync(listPath, 'utf8')) : null;
+    let denylist = null;
+    if (existsSync(listPath)) {
+      const source = readFileSync(listPath, 'utf8');
+      const problems = denylistProblems(source);
+      if (problems.length > 0) throw new Error(`${DENYLIST}: ${problems.join('; ')}`);
+      denylist = parseDenylist(source);
+    }
     const { from, to } = approve(args[0], { cwd, denylist });
     console.log(`approved: ${from} -> ${to}`);
     console.log('Review the change, then commit it.');

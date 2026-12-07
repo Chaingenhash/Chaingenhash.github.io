@@ -28,14 +28,24 @@ When a draft is approved, run `pnpm approve cases/example.md` (a path relative t
 
 - the path is outside the drafts folder, or the draft does not exist;
 - the destination already exists;
-- the `> DRAFT` marker line is still in the file;
-- the text contains a name from the private list.
+- a draft marker is still in the file: a blockquote line starting with the word DRAFT, in any case, with or without emphasis (`> DRAFT`, `>draft`, `> **Draft**`);
+- the private list is absent, empty or malformed (see below), or the text contains a name from it.
 
 Review the staged change, then commit it. The real site does not build until the required content exists, which is intended.
 
 ## Private-name check
 
-`pnpm check:private` scans tracked files, built output and commit messages for names on a private list. The list lives only in the git-ignored `.private/denylist.txt`. A pre-push hook runs the check; `pnpm install` installs it. Without the list the check cannot do its job, so keep it on each machine you push from.
+`pnpm check:private` scans tracked files, built output and commit messages for names on a private list. The list lives only in the git-ignored `.private/denylist.txt`. A pre-push hook runs the check; `pnpm install` installs it. Without the list the check cannot do its job, so keep it on each machine you push from. `pnpm check:private --file <path>...` scans only the given files.
+
+The list format:
+
+- one entry per line; blank lines are ignored;
+- comments are whole lines starting with `#`; a `#` after an entry is refused, because it would become part of the entry;
+- a plain entry matches as a whole word (or words), in any letter case;
+- an entry starting with `=` matches in exact case only;
+- entries are literal text, not patterns. The words of a multi-word entry match across line breaks, repeated spaces, no-break spaces and Markdown emphasis; built HTML is also read as rendered text, so tags and character references do not hide a name.
+
+Hits are reported by location only (`path:line:column`), never by the matched text. The check exits 0 when everything is clean and prints one summary line with counts. Without a list it still exits 0, but prints `private-name check SKIPPED: no list at .private/denylist.txt — nothing was checked` (a fresh clone has no list). It exits 1 when it finds a name or a tracked or staged `.private`, and 2 when it cannot run: an empty list, an inline comment, no git work tree to scan, or a failing git command.
 
 ## Deploy
 

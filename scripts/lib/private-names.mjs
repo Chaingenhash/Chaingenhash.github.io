@@ -22,6 +22,26 @@ export function parseDenylist(source) {
   return entries;
 }
 
+/**
+ * Problems that would make the list silently weaker than it looks: no entries at all, or a
+ * line that seems to carry an inline comment (which would become part of the entry).
+ * Problems name line numbers only, never the line's text.
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function denylistProblems(source) {
+  /** @type {string[]} */
+  const problems = [];
+  source.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (line !== '' && !line.startsWith('#') && /\s#/.test(line)) {
+      problems.push(`line ${i + 1} looks like it has an inline comment: comments must be on their own line`);
+    }
+  });
+  if (parseDenylist(source).length === 0) problems.push('the list is empty: it has no entries');
+  return problems;
+}
+
 /** @param {string} s */
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

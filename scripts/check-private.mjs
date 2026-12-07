@@ -1,15 +1,31 @@
 // Scans tracked files, built output and commit messages for names on the private list.
+// Exit codes: 0 clean (or no list: skipped, said loudly), 1 a private name or a tracked .private,
+// 2 the check could not run (usage, unusable list, nothing to scan, a git error).
+// Hits are reported by location only: the matched term is never printed.
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { findPrivateNames, htmlTextView, parseDenylist } from './lib/private-names.mjs';
+import { denylistProblems, findPrivateNames, htmlTextView, parseDenylist } from './lib/private-names.mjs';
 
 const DENYLIST = '.private/denylist.txt';
 const SKIP_EXT = /\.(woff2|png|jpe?g|gif|ico|pdf)$/i;
 const cwd = process.cwd();
 
-/** @param {string[]} args */
-const git = (args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+/** Prints the reason and stops: the check could not do its job. */
+function abort(message) {
+  console.error(`private-name check could not run: ${message}`);
+  process.exit(2);
+}
+
+/** Runs git; any failure stops the check with git's own error. */
+function git(args) {
+  try {
+    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+  } catch (error) {
+    const stderr = error && typeof error === 'object' && 'stderr' in error ? String(error.stderr).trim() : '';
+    abort(`git ${args.join(' ')} failed: ${stderr || String(error)}`);
+  }
+}
 
 /** Text file: not a skipped extension and no NUL byte in the first 8 kB. */
 function isText(path) {
@@ -41,26 +57,37 @@ if ((fileMode && args.length < 2) || (!fileMode && args.length > 0)) {
   process.exit(2);
 }
 
-let failed = false;
-const fail = (message) => { failed = true; console.log(message); };
+let hits = 0;
+const fail = (message) => { hits++; console.log(message); };
 
-let inRepo = false;
-if (!fileMode) {
-  try { inRepo = git(['rev-parse', '--is-inside-work-tree']).trim() === 'true'; } catch { inRepo = false; }
-  if (inRepo) {
-    if (git(['ls-files', '--', '.private']).trim() !== '') fail('.private is tracked by git: remove it from the index');
-    if (git(['diff', '--cached', '--name-only', '--', '.private']).trim() !== '') fail('.private has staged changes: unstage them');
+/** Whether cwd is inside a git work tree; only "not a repository" counts as no, other errors stop. */
+function insideWorkTree() {
+  try {
+    return execFileSync('git', ['rev-parse', '--is-inside-work-tree'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim() === 'true';
+  } catch (error) {
+    const stderr = error && typeof error === 'object' && 'stderr' in error ? String(error.stderr) : '';
+    if (/not a git repository/i.test(stderr)) return false;
+    abort(`git rev-parse --is-inside-work-tree failed: ${stderr.trim() || String(error)}`);
   }
+}
+
+const inRepo = fileMode ? false : insideWorkTree();
+if (inRepo) {
+  if (git(['ls-files', '--', '.private']).trim() !== '') fail('.private is tracked by git: remove it from the index');
+  if (git(['diff', '--cached', '--name-only', '--', '.private']).trim() !== '') fail('.private has staged changes: unstage them');
 }
 
 const listPath = join(cwd, DENYLIST);
 if (!existsSync(listPath)) {
-  console.log('private-name check skipped: .private/denylist.txt not found');
-  process.exit(failed ? 1 : 0);
+  console.log(`private-name check SKIPPED: no list at ${DENYLIST} — nothing was checked`);
+  process.exit(hits > 0 ? 1 : 0);
 }
-const entries = parseDenylist(readFileSync(listPath, 'utf8'));
+const source = readFileSync(listPath, 'utf8');
+const problems = denylistProblems(source);
+if (problems.length > 0) abort(`${DENYLIST}: ${problems.join('; ')}`);
+const entries = parseDenylist(source);
+if (!fileMode && !inRepo) abort('not inside a git work tree and no --file given: nothing to scan');
 
-// Hits are reported by location only: the matched term is never printed.
 /** @param {string} label @param {string} text */
 function scan(label, text) {
   for (const hit of findPrivateNames(text, entries)) fail(`${label}:${hit.line}:${hit.column}  private name`);
@@ -80,17 +107,29 @@ function scanRendered(label, html) {
   }
 }
 
-/** @param {string[]} paths */
+/** @type {string[]} */
+const skipped = [];
+
+/** @param {string[]} paths @returns {number} files scanned as text */
 function scanFiles(paths) {
+  let scanned = 0;
   for (const path of [...new Set(paths)].sort()) {
     if (findPrivateNames(path, entries).length > 0) fail(`${path}:0:0  private name in the path`);
-    if (!existsSync(join(cwd, path)) || !statSync(join(cwd, path)).isFile() || !isText(join(cwd, path))) continue;
-    const text = readFileSync(join(cwd, path), 'utf8');
+    const abs = join(cwd, path);
+    if (!existsSync(abs) || !statSync(abs).isFile()) continue;
+    if (!isText(abs)) {
+      skipped.push(path);
+      continue;
+    }
+    const text = readFileSync(abs, 'utf8');
     scan(path, text);
     if (/\.html?$/i.test(path)) scanRendered(path, text);
+    scanned++;
   }
+  return scanned;
 }
 
+const counts = [`${entries.length} entries`];
 if (fileMode) {
   const files = args.slice(1);
   const missing = files.filter((f) => !existsSync(join(cwd, f)) || !statSync(join(cwd, f)).isFile());
@@ -98,16 +137,22 @@ if (fileMode) {
     for (const f of missing) console.error(`file not found: ${f}`);
     process.exit(2);
   }
-  scanFiles(files);
-} else if (inRepo) {
-  scanFiles(git(['ls-files', '-z']).split('\0').filter(Boolean));
-  if (existsSync(join(cwd, 'dist'))) scanFiles(walk('dist'));
-  let log = '';
-  try { log = git(['log', '--format=%x01%h%n%B']); } catch { log = ''; }
-  for (const chunk of log.split('\x01').filter(Boolean)) {
+  counts.push(`${scanFiles(files)} files`);
+} else {
+  counts.push(`${scanFiles(git(['ls-files', '-z']).split('\0').filter(Boolean))} tracked files`);
+  const log = git(['log', '--format=%x01%h%n%B']);
+  const commits = log.split('\x01').filter(Boolean);
+  for (const chunk of commits) {
     const nl = chunk.indexOf('\n');
-    scan(`commit ${chunk.slice(0, nl)}`, chunk.slice(nl + 1));
+    scan(`${chunk.slice(0, nl)} message`, chunk.slice(nl + 1));
   }
+  counts.push(`${commits.length} commits`);
+  if (existsSync(join(cwd, 'dist'))) counts.push(`${scanFiles(walk('dist'))} built files`);
 }
+const binaries = skipped.length === 0
+  ? '0 binary files skipped'
+  : `${skipped.length} binary files skipped${skipped.length <= 10 ? ` (${skipped.join(', ')})` : ''}`;
+counts.push(binaries);
 
-process.exit(failed ? 1 : 0);
+console.log(`private-name check ${hits > 0 ? `FAILED (${hits} found)` : 'passed'}: ${counts.join(', ')}`);
+process.exit(hits > 0 ? 1 : 0);
