@@ -11,6 +11,9 @@
     "dev:drafts": "PREVIEW_DRAFTS=1 astro dev",
     "build": "astro build",
     "test": "vitest run",
+    "check:private": "node scripts/check-private.mjs",
+    "approve": "node scripts/approve.mjs",
+    "prepare": "node scripts/install-hooks.mjs",
     "fonts:seals": "node scripts/subset-seal-font.mjs",
     "test:e2e": "playwright test",
     "verify": "pnpm test && pnpm test:e2e"
