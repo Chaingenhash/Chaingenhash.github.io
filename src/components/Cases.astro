@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CaseSheet from './CaseSheet.astro';
+import { site } from '../data/site';
+import type { ArrangedCase } from '../lib/publication';
+
+interface Props {
+  label: string;
+  cases: ArrangedCase<CollectionEntry<'cases'>['data']>[];
+}
+
+const { label, cases } = Astro.props;
+const [first, ...rest] = cases;
+---
+
+<section class="section" id="cases" data-section="cases" aria-labelledby="cases-title">
+  <div class="col">
+    <p class="mono section-label" data-section-label>{label}</p>
+    <h2 class="section-title" id="cases-title">{site.headings.cases.title}</h2>
+    {first && <div class="featured-slot"><CaseSheet case={first} featured={true} /></div>}
+    {
+      rest.length > 0 && (
+        <div class="grid">
+          {rest.map((c) => (
+            <CaseSheet case={c} featured={false} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .featured-slot {
+    margin-top: 44px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 22px;
+    margin-top: 44px;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,8 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Cases from '../components/Cases.astro';
+import Career from '../components/Career.astro';
+import Process from '../components/Process.astro';
+import Stack from '../components/Stack.astro';
+import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
+import { loadSite } from '../lib/load';
+
+const { hero, career, process, cases, sections } = await loadSite();
+
+// Labels are numbered by the sections actually shown, so a hidden section leaves no gap.
+const shown = [sections.cases && 'cases', 'career', sections.process && 'process', 'stack', 'contact'].filter(
+  (key): key is string => typeof key === 'string',
+);
+const names: Record<string, string> = {
+  cases: site.headings.cases.label,
+  career: site.headings.career.label,
+  process: site.headings.process.label,
+  stack: site.headings.stack.label,
+  contact: 'Contact',
+};
+const label = (key: string) =>
+  `${String(shown.indexOf(key) + 1).padStart(2, '0')} · ${names[key]!.replace(/^\d+ · /, '')}`;
 ---
 
-<Base title={site.name} nav={[]}>
-  <div class="col"></div>
+<Base title={site.name} nav={sections.nav}>
+  <Hero hero={hero} />
+  {sections.cases && <Cases label={label('cases')} cases={cases} />}
+  <Career label={label('career')} career={career} />
+  {sections.process && process && <Process label={label('process')} entry={process} />}
+  <Stack label={label('stack')} />
+  <Contact label={label('contact')} katazukePointer={sections.katazukePointer} />
 </Base>

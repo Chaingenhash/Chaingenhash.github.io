@@ -1,0 +1,53 @@
+---
+import { sealTilt } from '../lib/seal';
+
+interface Props {
+  glyph: string;
+  caption: string;
+  seed: string;
+  size?: 'lg' | 'sm';
+}
+
+const { glyph, caption, seed, size = 'lg' } = Astro.props;
+---
+
+<span class:list={['seal', `seal-${size}`]} style={`--tilt: ${sealTilt(seed)}deg`}><span lang="ja" aria-hidden="true">{glyph}</span></span><span class="seal-caption">{caption}</span>
+
+<style>
+  .seal {
+    --seal-size: 66px;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--seal-size);
+    height: var(--seal-size);
+    border-radius: 999px;
+    background: var(--flare);
+    color: var(--silk);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: calc(var(--seal-size) * 0.48);
+    line-height: 1;
+    transform: rotate(var(--tilt));
+    /* Silk gap, then a thin flare ring: the stamp's border. */
+    box-shadow:
+      0 0 0 3px var(--silk),
+      0 0 0 5px var(--flare);
+  }
+
+  .seal-sm {
+    --seal-size: 50px;
+  }
+
+  /* Seals always sit on a silk sheet. */
+  .seal-caption {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--navy-dim);
+    line-height: 1.3;
+    text-align: center;
+  }
+</style>

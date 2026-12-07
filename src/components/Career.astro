@@ -1,0 +1,131 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { site } from '../data/site';
+
+interface Props {
+  label: string;
+  career: CollectionEntry<'career'>[];
+}
+
+const { label, career } = Astro.props;
+// Each career file's Markdown body is its bullet list.
+const rows = await Promise.all(career.map(async (entry) => ({ entry, Body: (await render(entry)).Content })));
+---
+
+<section class="section" id="career" data-section="career" aria-labelledby="career-title">
+  <div class="col">
+    <p class="mono section-label" data-section-label>{label}</p>
+    <h2 class="section-title" id="career-title">{site.headings.career.title}</h2>
+    {
+      rows.length > 0 ? (
+        <ol class="jobs">
+          {rows.map(({ entry, Body }) => (
+            <li class="job">
+              <p class="mono dim when">
+                <span class:list={['era-mark', entry.data.mark]} aria-hidden="true" />
+                <span>
+                  {entry.data.start} — {entry.data.end}
+                </span>
+              </p>
+              <div>
+                <h3 class="role">
+                  {entry.data.role} · {entry.data.employer}
+                </h3>
+                <div class="body">
+                  <Body />
+                </div>
+                {entry.data.links && (
+                  <ul class="job-links">
+                    {entry.data.links.map((link) => (
+                      <li>
+                        <a class="link-line" href={link.href}>
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class="missing">
+          <p class="mono dim">Missing content (development only)</p>
+          <p>
+            Career: add at least one file to <code>src/content/career/</code>. A production build fails without it.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .jobs {
+    margin-top: 22px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .missing {
+    margin-top: 22px;
+  }
+
+  .job {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--silk-line);
+  }
+
+  .when {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .era-mark {
+    position: relative;
+    top: 2px;
+  }
+
+  .role {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .body :global(ul) {
+    padding-left: 1.1em;
+  }
+
+  .body :global(li) {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--silk-soft);
+  }
+
+  .body :global(p) {
+    font-size: 15px;
+    color: var(--silk-soft);
+  }
+
+  .job-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 12px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+
+  @media (max-width: 640px) {
+    .job {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+</style>

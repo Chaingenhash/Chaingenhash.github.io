@@ -2,6 +2,7 @@
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -25,29 +26,21 @@ const { title, description = site.description, nav } = Astro.props;
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="col">
-        <a class="site-name" href="/">{site.name}</a>
-        {
-          nav.length > 0 && (
-            <nav class="site-nav" aria-label="Main">
-              <ul>
-                {nav.map((item) => (
-                  <li>
-                    <a href={item.href}>{item.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
+        <a class="site-name mono" href="/">{site.name}</a>
+        {nav.length > 0 && <Nav items={nav} />}
       </div>
     </header>
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="col">
-        <slot name="footer" />
-      </div>
-    </footer>
+    {
+      Astro.slots.has('footer') && (
+        <footer class="site-footer">
+          <div class="col">
+            <slot name="footer" />
+          </div>
+        </footer>
+      )
+    }
   </body>
 </html>

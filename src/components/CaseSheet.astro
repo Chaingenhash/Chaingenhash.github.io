@@ -1,0 +1,189 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Seal from './Seal.astro';
+import { CASE_HEADINGS } from '../lib/case-body';
+import type { ArrangedCase } from '../lib/publication';
+
+interface Props {
+  case: ArrangedCase<CollectionEntry<'cases'>['data']>;
+  featured: boolean;
+}
+
+const { case: arranged, featured } = Astro.props;
+const { slug, number, data } = arranged;
+const href = `/cases/${slug}/`;
+const titleId = `case-${slug}-title`;
+const answers = [data.short.problem, data.short.calls, data.short.wrong, data.short.change];
+---
+
+<article
+  class:list={['sheet', 'case-sheet', featured ? 'featured' : 'small']}
+  data-case={slug}
+  data-featured={featured ? '' : undefined}
+  aria-labelledby={titleId}
+>
+  <div class="stamp">
+    <Seal glyph={data.seal.glyph} caption={data.seal.caption} seed={slug} size={featured ? 'lg' : 'sm'} />
+  </div>
+  <p class="mono kicker">Case <span data-case-number>{number}</span> · {data.name}</p>
+  <h3 class="serif case-title" id={titleId}>
+    {featured ? data.title : <a href={href}>{data.title}</a>}
+  </h3>
+  {
+    featured && (
+      <dl class="answers">
+        {CASE_HEADINGS.map((question, i) => (
+          <div>
+            <dt class="mono" data-question>
+              {question}
+            </dt>
+            <dd>{answers[i]}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  <ul class="chips mono" aria-label={`Stack for ${data.name}`}>
+    {data.stack.map((tag) => <li>{tag}</li>)}
+    {data.metric && <li data-metric>{data.metric}</li>}
+  </ul>
+  {
+    featured && (
+      <p class="links">
+        <a class="link-line more" href={href}>
+          Read the full case<span class="visually-hidden">: {data.name}</span>
+          <span aria-hidden="true">{' '}→</span>
+        </a>
+        {data.repo && (
+          <a class="link-line repo" href={data.repo} data-repo>
+            Source code<span class="visually-hidden"> for {data.name}</span>
+          </a>
+        )}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .case-sheet {
+    container-type: inline-size;
+    padding: 24px 28px 22px;
+  }
+
+  /* Desktop: seal and caption hang off the top-right corner, beside kicker and title. */
+  .stamp {
+    position: absolute;
+    top: -20px;
+    right: 18px;
+    width: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .small .stamp {
+    top: -16px;
+    right: 2px;
+  }
+
+  .kicker,
+  .case-title {
+    margin-right: 100px;
+  }
+
+  .small .kicker,
+  .small .case-title {
+    margin-right: 76px;
+  }
+
+  .case-title {
+    font-size: 24px;
+    line-height: 1.25;
+    margin-top: 6px;
+    margin-bottom: 18px;
+  }
+
+  .small .case-title {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+
+  .case-title a {
+    text-decoration: none;
+  }
+
+  .case-title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--flare);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+  }
+
+  .answers dd {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .featured .chips {
+    margin-top: 18px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    margin-top: 20px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    .case-sheet {
+      padding: 22px 20px 20px;
+    }
+  }
+
+  @container (max-width: 820px) {
+    .answers {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* Narrow sheet: seal and caption sit in the flow above the title, so nothing overlaps. */
+  @container (max-width: 340px) {
+    .answers {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .stamp,
+    .small .stamp {
+      position: static;
+      width: auto;
+      flex-direction: row-reverse;
+      align-items: flex-end;
+      justify-content: flex-start;
+      gap: 12px;
+      margin: -42px -6px 10px 0;
+    }
+
+    .stamp :global(.seal-caption) {
+      max-width: 150px;
+      text-align: right;
+    }
+
+    .kicker,
+    .case-title,
+    .small .kicker,
+    .small .case-title {
+      margin-right: 0;
+    }
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../data/site';
+
+interface Props {
+  label: string;
+  entry: CollectionEntry<'process'>;
+}
+
+const { label, entry } = Astro.props;
+const { intro, steps, mine } = entry.data;
+---
+
+<section class="section" id="process" data-section="process" aria-labelledby="process-title">
+  <div class="col">
+    <p class="mono section-label" data-section-label>{label}</p>
+    <h2 class="section-title" id="process-title">{site.headings.process.title}</h2>
+    <p class="section-sub">{intro}</p>
+    <ol class="steps">
+      {
+        steps.map((step, i) => (
+          <li class="sheet step">
+            <span class="serif n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="t">{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="mine">
+      <h3 class="mono dim">What stays mine</h3>
+      <ul>
+        {mine.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    padding: 16px 18px;
+  }
+
+  .n {
+    display: block;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .t {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 2px 0 6px;
+  }
+
+  .step p {
+    font-size: 15px;
+  }
+
+  .mine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 26px;
+    margin-top: 20px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--silk-edge);
+    border-radius: 12px;
+  }
+
+  .mine ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 26px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

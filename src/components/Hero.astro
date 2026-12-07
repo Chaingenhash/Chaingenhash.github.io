@@ -1,0 +1,114 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { site } from '../data/site';
+
+interface Props {
+  hero: CollectionEntry<'hero'> | null;
+}
+
+const { hero } = Astro.props;
+// The Markdown body of hero.md is the stance paragraph.
+const Stance = hero ? (await render(hero)).Content : null;
+---
+
+<section class="section hero" id="hero" data-section="hero" aria-labelledby="hero-name">
+  <div class="col">
+    {
+      hero && Stance ? (
+        <div class="grid">
+          <div>
+            <p class="mono dim">{hero.data.label}</p>
+            <h1 class="serif name" id="hero-name">
+              {hero.data.name}
+            </h1>
+            <div class="stance">
+              <Stance />
+            </div>
+          </div>
+          <ul class="eras">
+            {hero.data.eras.map((era) => (
+              <li>
+                <span class:list={['era-mark', era.mark]} aria-hidden="true" />
+                <span>
+                  <span class="mono dim years">{era.years}</span>
+                  <span class="era-label">{era.label}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div>
+          <h1 class="serif name" id="hero-name">
+            {site.name}
+          </h1>
+          <div class="missing">
+            <p class="mono dim">Missing content (development only)</p>
+            <p>
+              Hero: add <code>src/content/home/hero.md</code>. A production build fails without it.
+            </p>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: 44px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .name {
+    font-size: 46px;
+    line-height: 1.1;
+    margin: 8px 0 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .stance {
+    max-width: 46ch;
+    font-size: 17px;
+    color: var(--silk-soft);
+  }
+
+  .stance :global(p + p) {
+    margin-top: 0.6em;
+  }
+
+  .eras {
+    display: grid;
+    gap: 16px;
+    padding: 6px 0 0;
+    list-style: none;
+  }
+
+  .eras li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 15px;
+  }
+
+  .years,
+  .era-label {
+    display: block;
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .name {
+      font-size: 38px;
+    }
+  }
+</style>

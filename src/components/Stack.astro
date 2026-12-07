@@ -1,0 +1,55 @@
+---
+import { site } from '../data/site';
+import { stack } from '../data/stack';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<section class="section" id="stack" data-section="stack" aria-labelledby="stack-title">
+  <div class="col">
+    <p class="mono section-label" data-section-label>{label}</p>
+    <h2 class="section-title" id="stack-title">{site.headings.stack.title}</h2>
+    <dl class="groups">
+      {
+        stack.map(({ group, tags }) => (
+          <div class="group">
+            <dt class="mono dim">{group}</dt>
+            <dd>
+              <ul class="chips mono">
+                {tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .groups {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 6px 20px;
+    align-items: center;
+  }
+
+  @media (max-width: 560px) {
+    .group {
+      grid-template-columns: 1fr;
+      margin-top: 6px;
+    }
+  }
+</style>

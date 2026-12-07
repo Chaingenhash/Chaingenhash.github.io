@@ -1,0 +1,51 @@
+---
+import type { NavItem } from '../lib/publication';
+
+interface Props {
+  items: NavItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="site-nav mono" aria-label="Main">
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '·' / '';
+    padding-inline: 8px;
+    color: var(--silk-dim);
+  }
+
+  a {
+    color: var(--silk-dim);
+    text-decoration: none;
+    padding-block: 4px;
+  }
+
+  a:hover {
+    color: var(--silk);
+    text-decoration: underline;
+    text-decoration-color: var(--flare);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+</style>

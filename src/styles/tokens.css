@@ -7,6 +7,16 @@
   --silk-dim: color-mix(in srgb, var(--silk) 66%, transparent);
   --navy-dim: color-mix(in srgb, var(--navy) 74%, transparent);
 
+  /* Stronger secondary text on navy (lead paragraphs, list items). */
+  --silk-soft: color-mix(in srgb, var(--silk) 90%, transparent);
+  --silk-muted: color-mix(in srgb, var(--silk) 78%, transparent);
+
+  /* Lines and borders only, never text. */
+  --silk-ring: color-mix(in srgb, var(--silk) 60%, transparent);
+  --silk-edge: color-mix(in srgb, var(--silk) 40%, transparent);
+  --silk-line: color-mix(in srgb, var(--silk) 20%, transparent);
+  --navy-edge: color-mix(in srgb, var(--navy) 35%, transparent);
+
   --col: 1080px;
   --prose: 68ch;
 

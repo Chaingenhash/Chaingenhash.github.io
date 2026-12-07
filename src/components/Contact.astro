@@ -1,0 +1,87 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site } from '../data/site';
+import { contactLinks } from '../lib/contact';
+
+interface Props {
+  label: string;
+  katazukePointer: boolean;
+}
+
+const { label, katazukePointer } = Astro.props;
+// Builds run from the project root.
+const hasResume = existsSync(join(process.cwd(), 'public', 'resume.pdf'));
+const links = contactLinks({ hasResume });
+---
+
+<section class="section contact" id="contact" data-section="contact" aria-labelledby="contact-title">
+  <div class="col">
+    <div class="foot">
+      <div>
+        <h2 class="mono section-label" id="contact-title" data-section-label>{label}</h2>
+        <ul class="links">
+          {
+            links.map((link) => (
+              <li>
+                <a class="link-line" href={link.href}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <p class="note">
+        {site.sealNote}
+        {
+          katazukePointer && (
+            <>
+              {' '}
+              <span data-katazuke-pointer>
+                <a class="link-line" href="/cases/katazuke/">
+                  {site.sealNoteKatazuke}
+                </a>
+              </span>
+            </>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: 48px;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px 40px;
+    padding-top: 22px;
+    border-top: 1px solid var(--silk-line);
+  }
+
+  .section-label {
+    margin-bottom: 12px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .note {
+    max-width: 54ch;
+    font-size: 14px;
+    color: var(--silk-muted);
+  }
+</style>
