@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { ArrangedCase } from '../lib/publication';
+
+type Case = ArrangedCase<CollectionEntry<'cases'>['data']>;
+
+interface Props {
+  prev?: Case;
+  next?: Case;
+}
+
+const { prev, next } = Astro.props;
+const href = (c: Case) => `/cases/${c.slug}/`;
+---
+
+<nav class="pager" aria-label="Cases">
+  <div class="side prev">
+    {
+      prev && (
+        <a href={href(prev)} data-pager="prev">
+          <span class="mono label">
+            <span aria-hidden="true">←{' '}</span>Previous case<span class="visually-hidden">:</span>
+          </span>
+          <span class="name">{prev.data.name}</span>
+        </a>
+      )
+    }
+  </div>
+  <a class="mono all" href="/#cases">All cases</a>
+  <div class="side next">
+    {
+      next && (
+        <a href={href(next)} data-pager="next">
+          <span class="mono label">
+            Next case<span class="visually-hidden">:</span>
+            <span aria-hidden="true">{' '}→</span>
+          </span>
+          <span class="name">{next.data.name}</span>
+        </a>
+      )
+    }
+  </div>
+</nav>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding-top: 26px;
+    border-top: 1px solid var(--silk-line);
+  }
+
+  .next {
+    text-align: right;
+  }
+
+  .side a {
+    display: inline-grid;
+    gap: 4px;
+    text-decoration: none;
+  }
+
+  .label {
+    color: var(--silk-dim);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .side a:hover .name {
+    text-decoration: underline;
+    text-decoration-color: var(--flare);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .all {
+    color: var(--silk-dim);
+    padding-block: 4px;
+    text-decoration: underline;
+    text-decoration-color: var(--silk-edge);
+    text-underline-offset: 4px;
+  }
+
+  .all:hover {
+    color: var(--silk);
+    text-decoration-color: var(--flare);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Narrow: previous and next side by side, the way back to all cases below them. */
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: 'prev next' 'all all';
+    }
+
+    .prev {
+      grid-area: prev;
+    }
+
+    .next {
+      grid-area: next;
+    }
+
+    .all {
+      grid-area: all;
+      justify-self: center;
+    }
+  }
+</style>

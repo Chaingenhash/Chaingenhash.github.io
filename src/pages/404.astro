@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { loadSite } from '../lib/load';
+
+const { sections } = await loadSite();
+---
+
+<Base title={`Page not found · ${site.name}`} nav={sections.nav}>
+  <section class="not-found">
+    <div class="col">
+      <p class="mono dim">404</p>
+      <h1 class="serif title">This page does not exist.</h1>
+      <p class="back">
+        <a class="link-line" href="/">Go to the home page</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    padding-block: 96px 120px;
+  }
+
+  .title {
+    margin: 8px 0 28px;
+    font-size: 38px;
+    line-height: 1.2;
+  }
+
+  .back {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .not-found {
+      padding-block: 56px 80px;
+    }
+
+    .title {
+      font-size: 28px;
+    }
+  }
+</style>

@@ -241,3 +241,197 @@ a {
 .site-footer .col {
   padding-block: 32px 40px;
 }
+
+/* ---- Case prose: Markdown on the navy ground ----
+   Rendered Markdown is outside every component's scoped styles, so its rules live here.
+   The reset above zeroes heading, paragraph and list margins; this column sets its own rhythm. */
+
+.prose {
+  max-width: var(--prose);
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  counter-reset: prose-section;
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+/* Each section heading sits under a hairline and a small mono number (generated, so the heading text stays exact). */
+.prose h2 {
+  counter-increment: prose-section;
+  margin-top: 72px;
+  padding-top: 26px;
+  border-top: 1px solid var(--silk-line);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.prose > h2:first-child {
+  margin-top: 0;
+}
+
+.prose h2::before {
+  content: counter(prose-section, decimal-leading-zero) / '';
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  color: var(--silk-dim);
+}
+
+.prose h3 {
+  margin-top: 44px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 16px;
+}
+
+/* Underlined, so a link does not depend on colour to be seen. */
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: var(--flare);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.prose a:hover {
+  text-decoration-thickness: 3px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--silk-dim);
+}
+
+.prose ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
+.prose code {
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--silk-line);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+/* Code blocks wrap instead of scrolling, so they never widen the page and need no scroll region. */
+.prose pre {
+  padding: 18px 22px;
+  border: 1px solid var(--silk-edge);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+/* Spec and findings excerpts: small silk sheets with navy ink. */
+.prose blockquote {
+  margin-inline: 0;
+  padding: 18px 24px;
+  border-radius: 12px;
+  background: var(--silk);
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.prose blockquote > * + * {
+  margin-top: 0.8em;
+}
+
+.prose blockquote code,
+.prose blockquote pre {
+  border-color: var(--navy-edge);
+}
+
+.prose blockquote :focus-visible {
+  outline-color: var(--navy);
+}
+
+/* Measured numbers. Cells hyphenate, and may break anywhere as a last resort, so the table
+   shrinks to the column instead of scrolling. */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 16px 10px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--silk-line);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.prose th:last-child,
+.prose td:last-child {
+  padding-right: 0;
+}
+
+.prose th {
+  border-bottom-color: var(--silk-edge);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--silk-dim);
+  /* Labels are short words: wrap between them rather than inside one. */
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 480px) {
+  .prose table {
+    font-size: 14px;
+  }
+
+  .prose th,
+  .prose td {
+    padding-right: 10px;
+  }
+
+  .prose pre {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+
+  .prose blockquote {
+    padding: 16px 18px;
+  }
+}

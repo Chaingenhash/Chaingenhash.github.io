@@ -20,15 +20,41 @@ short:
 
 ## Problem
 
-Fixture paragraph under "Problem" for case alpha. Not real content.
+Fixture paragraph under "Problem" for case alpha, with [a fixture link](https://example.com/fixture-alpha-link) and `fixtureInlineCode()`. Not real content.
+
+A second fixture paragraph with a long unbroken token `fixture.alpha.very.long.dotted.identifier.that.must.wrap.at.narrow.widths` and a bare URL https://example.com/fixture/alpha/a/very/long/path/that/must/wrap/at/narrow/widths. Not real content.
+
+### Fixture sub-heading under Problem
+
+- Fixture bullet one. Not real content.
+- Fixture bullet two, a little longer so that it wraps onto a second line at narrow widths. Not real content.
+- Fixture bullet three. Not real content.
 
 ## Calls I made
 
 Fixture paragraph under "Calls I made" for case alpha. Not real content.
 
+1. Fixture step one. Not real content.
+2. Fixture step two, a little longer so that it wraps onto a second line at narrow widths. Not real content.
+3. Fixture step three. Not real content.
+
+| Fixture measure | Fixture value | Fixture conditions |
+| --- | ---: | --- |
+| Fixture start-up time | 42 ms | Fixture machine, warm cache. Not real content. |
+| Fixture memory peak | 128 MB | Fixture machine, cold start, ten runs. Not real content. |
+
 ## What the first build got wrong
 
 Fixture paragraph under "What the first build got wrong" for case alpha. Not real content.
+
+> Fixture excerpt quoted from a fixture spec, with `fixtureCode` and [a fixture link](https://example.com/fixture-alpha-quote). Not real content.
+
+```ts
+// Fixture code block. Not real content.
+export function fixtureAlpha(input: string): string {
+  return input.split('').reverse().join('') + ' fixture suffix that makes this line long enough to need wrapping';
+}
+```
 
 ## What I'd change
 

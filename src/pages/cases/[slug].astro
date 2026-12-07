@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CaseHeader from '../../components/CaseHeader.astro';
+import CasePager from '../../components/CasePager.astro';
+import { site } from '../../data/site';
+import { loadSite } from '../../lib/load';
+
+export async function getStaticPaths() {
+  const { cases } = await loadSite();
+  return cases.map(({ slug }) => ({ params: { slug }, props: { slug } }));
+}
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const { cases, caseEntries, sections } = await loadSite();
+const index = cases.findIndex((c) => c.slug === slug);
+const arranged = cases[index]!;
+const { Content } = await render(caseEntries.get(slug)!);
+---
+
+<Base title={`${arranged.data.title} · ${site.name}`} description={arranged.data.short.problem} nav={sections.nav}>
+  <article class="case-page" aria-labelledby="case-title">
+    <div class="col">
+      <CaseHeader case={arranged} />
+      <div class="prose case-body">
+        <Content />
+      </div>
+      <CasePager prev={cases[index - 1]} next={cases[index + 1]} />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case-page {
+    padding-top: 64px;
+    padding-bottom: 72px;
+  }
+
+  .case-body {
+    margin-block: 64px 80px;
+  }
+
+  @media (max-width: 640px) {
+    .case-page {
+      padding-top: 52px;
+    }
+
+    .case-body {
+      margin-block: 48px 64px;
+    }
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Seal from './Seal.astro';
+import type { ArrangedCase } from '../lib/publication';
+
+interface Props {
+  case: ArrangedCase<CollectionEntry<'cases'>['data']>;
+}
+
+const { slug, number, data } = Astro.props.case;
+---
+
+<header class="sheet case-header">
+  <div class="layout">
+    <div class="text">
+      <p class="mono kicker">Case <span data-case-number>{number}</span> · {data.name}</p>
+      <h1 class="serif case-title" id="case-title">{data.title}</h1>
+      <ul class="chips mono" aria-label={`Stack for ${data.name}`}>
+        {data.stack.map((tag) => <li>{tag}</li>)}
+        {data.metric && <li data-metric>{data.metric}</li>}
+      </ul>
+      {
+        data.repo && (
+          <p class="links">
+            <a class="link-line" href={data.repo} data-repo>
+              Source code<span class="visually-hidden"> for {data.name}</span>
+            </a>
+          </p>
+        )
+      }
+    </div>
+    <div class="stamp">
+      <Seal glyph={data.seal.glyph} caption={data.seal.caption} seed={slug} size="lg" />
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Text on the left, seal and caption in a column of their own, so they cannot overlap the title.
+     The seal hangs over the sheet's top edge, as on the home page. */
+  .case-header {
+    container-type: inline-size;
+    padding: 40px 44px 36px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    grid-template-areas: 'text stamp';
+    gap: 32px;
+  }
+
+  .text {
+    grid-area: text;
+    min-width: 0;
+  }
+
+  .stamp {
+    grid-area: stamp;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: -62px;
+  }
+
+  .case-title {
+    margin: 10px 0 24px;
+    font-size: 38px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    margin-top: 24px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .case-header {
+      padding: 28px 22px 26px;
+    }
+
+    .case-title {
+      font-size: 28px;
+    }
+  }
+
+  /* Narrow sheet: seal and caption take a row of their own above the text, still hanging at the top right. */
+  @container (max-width: 520px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'stamp' 'text';
+      gap: 14px;
+    }
+
+    .stamp {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+      align-items: flex-end;
+      gap: 14px;
+      margin: -50px -6px 0 0;
+    }
+
+    .stamp :global(.seal-caption) {
+      max-width: 150px;
+      text-align: right;
+    }
+  }
+</style>
