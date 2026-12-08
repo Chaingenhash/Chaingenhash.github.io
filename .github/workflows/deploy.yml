@@ -34,10 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # No package-manager input: the action then reads the pnpm version from package.json.
       - uses: withastro/action@v6
         with:
           node-version: 24
-          package-manager: pnpm
 
   deploy:
     needs: build

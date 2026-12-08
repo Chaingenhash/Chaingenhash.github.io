@@ -49,6 +49,13 @@ describe('deploy workflow', () => {
     expect(jobs.deploy.needs).toBe('build');
   });
 
+  test('build leaves the pnpm version to package.json: naming the manager makes the action ask for "latest" as well', () => {
+    const pkg = JSON.parse(readFileSync(join(dir, '..', '..', 'package.json'), 'utf8'));
+    expect(pkg.packageManager).toMatch(/^pnpm@\d/);
+    const astro = (jobs.build.steps as Workflow[]).find((s) => String(s.uses).startsWith('withastro/action@'));
+    expect(astro?.with).toEqual({ 'node-version': 24 });
+  });
+
   test('permissions: contents read at the top, pages and id-token write only on deploy', () => {
     expect(wf.permissions).toEqual({ contents: 'read' });
     expect(jobs.deploy.permissions).toEqual({ pages: 'write', 'id-token': 'write' });
